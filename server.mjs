@@ -1,29 +1,39 @@
 import "dotenv/config"
 import express from "express"
 import OpenAI from "openai"
-import { readFile } from "node:fs/promises"
-import { PROMPTS } from "./prompts.mjs"
+import { readFile, writeFile } from "node:fs/promises"
+import { PERSONNALITES, construirePrompt } from "./prompts.mjs"
 
 const PORT = process.env.PORT || 3000
 const MAX_LONGUEUR = 1000
 const PASSAGES_UTILISES = ["AUTH-01", "AUTH-02"]
 
 const corpus = JSON.parse(await readFile(new URL("./corpus.json", import.meta.url), "utf8"))
+
+// Chaque question et sa réponse sont ajoutées à historique.json
+const HISTORIQUE = new URL("./historique.json", import.meta.url)
+async function enregistrer(entree) {
+  const historique = JSON.parse(await readFile(HISTORIQUE, "utf8").catch(() => "[]"))
+  historique.push({ date: new Date().toISOString(), ...entree })
+  await writeFile(HISTORIQUE, JSON.stringify(historique, null, 2) + "\n")
+}
 const passages = corpus.filter((p) => PASSAGES_UTILISES.includes(p.id))
 const contexte = passages
-  .map((p) => `[${p.id}] ${p.titre} (v${p.version})\n${p.texte}`)
+  .map((p) => `[${p.id}] ${p.texte}`)
   .join("\n\n")
 
-const client = new OpenAI({ timeout: 30000, maxRetries: 0 })
+const client = new OpenAI({ timeout: 180000, maxRetries: 0 })
 
-export async function interroger(question, variante = "B") {
+async function interroger(question, ia, variante) {
   const resultat = await client.responses.create({
     model: process.env.OPENAI_MODEL,
-    instructions: PROMPTS[variante],
+    instructions: construirePrompt(ia, variante),
     reasoning: { effort: "none" }, // sans réflexion : réponse en quelques secondes sur CPU
     input: `Passages :\n${contexte}\n\nQuestion : ${question}`,
   })
-  return resultat.output_text
+  const texte = resultat.output_text.trim()
+  const transformer = PERSONNALITES[ia].transformer
+  return transformer ? transformer(texte) : texte
 }
 
 const app = express()
@@ -42,11 +52,13 @@ app.post("/api/question", async (req, res) => {
   if (question.length > MAX_LONGUEUR) {
     return res.status(400).json({ erreur: `La question dépasse ${MAX_LONGUEUR} caractères.` })
   }
-  const variante = req.body?.prompt === "A" ? "A" : "B"
 
+  const variante = req.body?.prompt === "A" ? "A" : "B"
+  const ia = Object.hasOwn(PERSONNALITES, req.body?.ia) ? req.body.ia : "sovietique"
   try {
-    const reponse = await interroger(question, variante)
-    res.json({ reponse, prompt: variante, sources: PASSAGES_UTILISES })
+    const reponse = await interroger(question, ia, variante)
+    await enregistrer({ ia, prompt: variante, question, reponse })
+    res.json({ reponse, sources: PASSAGES_UTILISES })
   } catch (err) {
     console.error(err)
     const delai = err instanceof OpenAI.APIConnectionTimeoutError
@@ -64,6 +76,4 @@ app.use((err, req, res, next) => {
   next(err)
 })
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  app.listen(PORT, () => console.log(`CampusDesk sur http://localhost:${PORT}`))
-}
+app.listen(PORT, () => console.log(`CampusDesk sur http://localhost:${PORT}`))
