@@ -4,246 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CampusDesk – Assistant</title>
-  <style>
-    /* Affiche de propagande soviétique : rouge, or, noir, rayons, faucille et marteau */
-    :root { --rouge: #b5121b; --rouge-fonce: #7a0a10; --noir: #141010; --or: #f2c14e; --papier: #f1e4c8; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; color: var(--noir); line-height: 1.5;
-      font-family: "Oswald", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
-      background:
-        radial-gradient(circle at 50% 0, transparent 0 9rem, rgba(0,0,0,.25) 60rem),
-        repeating-conic-gradient(from 0deg at 50% 0, var(--rouge) 0 6deg, var(--rouge-fonce) 6deg 12deg);
-      background-attachment: fixed;
-    }
-    main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
-    header { text-align: center; color: var(--or); margin-bottom: 2.5rem; }
-    .embleme {
-      font-size: 6rem; line-height: 1; color: var(--or);
-      text-shadow: 0 0 0 var(--or), .25rem .25rem 0 var(--noir);
-    }
-    .etoiles { letter-spacing: .6em; font-size: 1.2rem; margin: .3rem 0; }
-    .cccp { font-size: 1.1rem; letter-spacing: .5em; font-weight: 700; margin: 0; }
-    h1 {
-      margin: .5rem 0; font-size: clamp(3rem, 11vw, 6rem); line-height: .9;
-      text-transform: uppercase; letter-spacing: .04em; color: var(--or);
-      text-shadow: .3rem .3rem 0 var(--noir);
-    }
-    .bandeau {
-      display: inline-block; margin: .8rem 0 0; padding: .45rem 1.6rem;
-      background: var(--noir); color: var(--or);
-      text-transform: uppercase; letter-spacing: .2em; font-weight: 700;
-      clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
-    }
-    form, #reponse {
-      background: var(--papier); border: 5px solid var(--noir);
-      box-shadow: .7rem .7rem 0 var(--noir); position: relative;
-    }
-    form { padding: 1.75rem 1.5rem 1.5rem; }
-    form::before, #reponse::before {
-      content: "★ " attr(data-titre) " ★"; position: absolute; top: -1rem; left: 50%; transform: translateX(-50%);
-      background: var(--rouge); color: var(--or); border: 3px solid var(--noir);
-      padding: .1rem 1rem; white-space: nowrap; text-transform: uppercase; letter-spacing: .15em; font-weight: 700; font-size: .9rem;
-      font-family: "Oswald", Impact, sans-serif;
-    }
-    label[for="question"] { display: block; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; margin: .5rem 0; }
-    textarea {
-      width: 100%; min-height: 8rem; font: 1rem/1.5 "Courier New", monospace;
-      border: 3px solid var(--noir); background: #fbf5e6; padding: .75rem; resize: vertical;
-    }
-    textarea:focus { outline: 3px solid var(--rouge); outline-offset: 2px; }
-    .choix { border: 3px solid var(--noir); margin: 1rem 0 0; padding: .4rem 1rem .6rem; display: flex; gap: 1.5rem; }
-    .choix legend { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; padding: 0 .4rem; }
-    .choix label { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.2rem; cursor: pointer; }
-    .choix input { accent-color: var(--rouge); width: 1.1rem; height: 1.1rem; }
-    button {
-      display: block; width: 100%; margin-top: 1.25rem; padding: .9rem; cursor: pointer;
-      font-family: inherit; font-size: 1.4rem; font-weight: 700; line-height: 1;
-      text-transform: uppercase; letter-spacing: .15em;
-      background: var(--rouge); color: var(--or);
-      border: 4px solid var(--noir); box-shadow: .35rem .35rem 0 var(--noir);
-      transition: transform .08s, box-shadow .08s;
-    }
-    button:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: .5rem .5rem 0 var(--noir); }
-    button:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--noir); }
-    button:disabled { background: #6b5f5f; color: var(--papier); cursor: wait; }
-    #etat {
-      min-height: 1.5em; margin: 1.5rem 0 0; padding: .5rem .9rem; text-align: center;
-      text-transform: uppercase; letter-spacing: .1em; font-weight: 700;
-      background: var(--noir); color: var(--or);
-    }
-    #etat.erreur { background: var(--or); color: var(--rouge-fonce); border: 3px solid var(--noir); }
-    #etat:empty { display: none; }
-    #reponse {
-      white-space: pre-wrap; margin-top: 2.5rem; padding: 1.75rem 1.5rem 1.25rem;
-      font: 1.05rem/1.6 "Courier New", monospace;
-      border-left: 16px solid var(--rouge);
-    }
-    #reponse:empty { display: none; }
-    footer { text-align: center; color: var(--or); margin-top: 3rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; text-shadow: .15rem .15rem 0 var(--noir); }
-    /* ---- Header : choix de l’IA ---- */
-    .ias {
-      position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem;
-      padding: .75rem 1rem; background: var(--noir); border-bottom: 4px solid var(--or);
-    }
-    .ias button {
-      width: auto; margin: 0; padding: .5rem 1rem; font-size: 1rem; letter-spacing: .08em;
-      background: transparent; color: var(--papier); border: 3px solid var(--papier); box-shadow: none;
-    }
-    .ias button[aria-pressed="true"] { background: var(--or); color: var(--noir); border-color: var(--or); }
-    .ias button:hover:not([aria-pressed="true"]) { border-color: var(--or); color: var(--or); transform: none; box-shadow: none; }
-
-    /* ---- Thèmes par IA (le thème soviétique est le défaut ci-dessus) ---- */
-    body[data-ia="chat"] {
-      --rouge: #ff8fab; --rouge-fonce: #ffb3c6; --noir: #5a3e36; --or: #fff0d9; --papier: #fff8f0;
-      font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive;
-    }
-    body[data-ia="binaire"] {
-      --rouge: #00ff66; --rouge-fonce: #003b17; --noir: #000; --or: #00ff66; --papier: #001a0a;
-      font-family: "Courier New", monospace; color: #00ff66;
-      background: repeating-linear-gradient(0deg, #000 0 2px, #031a0b 2px 4px);
-    }
-    body[data-ia="binaire"] textarea, body[data-ia="binaire"] #reponse { background: #000; color: #00ff66; border-color: #00ff66; }
-    body[data-ia="binaire"] form, body[data-ia="binaire"] #reponse { border-color: #00ff66; box-shadow: 0 0 1.2rem rgba(0,255,102,.35); }
-    body[data-ia="binaire"] label, body[data-ia="binaire"] legend, body[data-ia="binaire"] .choix { color: #00ff66; border-color: #00ff66; }
-    body[data-ia="binaire"] button[type="submit"] { color: #000; }
-    body[data-ia="binaire"] #reponse { word-break: break-all; }
-    body[data-ia="modo"] {
-      --rouge: #5865f2; --rouge-fonce: #404eed; --noir: #1e1f22; --or: #ffffff; --papier: #f2f3f5;
-      font-family: "gg sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-      background: #313338;
-    }
-    body[data-ia="modo"] h1, body[data-ia="modo"] button, body[data-ia="modo"] label, body[data-ia="modo"] legend { text-transform: none; letter-spacing: 0; }
-    body[data-ia="modo"] form, body[data-ia="modo"] #reponse { border-radius: 8px; border-width: 0; box-shadow: none; }
-    body[data-ia="modo"] #reponse { border-left: 6px solid var(--rouge); font-family: inherit; }
-    body[data-ia="modo"] button[type="submit"] { border-radius: 4px; border: 0; box-shadow: none; color: #fff; }
-    body:not([data-ia="sovietique"]) .etoiles { display: none; }
-    body[data-ia="chat"] header, body[data-ia="chat"] h1, body[data-ia="chat"] footer { color: var(--noir); text-shadow: none; }
-    body[data-ia="chat"] .bandeau { color: var(--papier); }
-  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
-<body data-ia="sovietique">
-  <nav class="ias" aria-label="Choix de l’IA">
-    <button type="button" data-ia="sovietique">☭ Soviétique</button>
-    <button type="button" data-ia="chat">🐱 Chat</button>
-    <button type="button" data-ia="binaire">01 Binaire</button>
-    <button type="button" data-ia="modo">🛡️ Modo Discord</button>
+<!-- Les classes de thème (couleurs, police…) sont ajoutées par app.js selon l'IA choisie -->
+<body data-role="page">
+
+  <!-- Header : choix de l'IA -->
+  <nav id="ias" aria-label="Choix de l’IA" data-role="nav">
+    <button type="button" data-ia="sovietique" data-role="onglet">☭ Soviétique</button>
+    <button type="button" data-ia="chat" data-role="onglet">🐱 Chat</button>
+    <button type="button" data-ia="binaire" data-role="onglet">01 Binaire</button>
+    <button type="button" data-ia="modo" data-role="onglet">🛡️ Modo Discord</button>
   </nav>
-  <main>
-  <header>
-    <div class="embleme" id="embleme" aria-hidden="true">☭</div>
-    <div class="etoiles" aria-hidden="true">★ ★ ★ ★ ★</div>
-    <p class="cccp" id="sous-titre">Commissariat du Peuple à l’Assistance</p>
-    <h1>CampusDesk</h1>
-    <p class="bandeau" id="slogan">Prolétaires de tous les campus, unissez-vous !</p>
-  </header>
-  <form id="formulaire" data-titre="Requête au Comité">
-    <label for="question" id="libelle">Ta question, camarade</label>
-    <textarea id="question" maxlength="1000" required></textarea>
-    <fieldset class="choix">
-      <legend>Directive</legend>
-      <label><input type="radio" name="prompt" value="A"> A</label>
-      <label><input type="radio" name="prompt" value="B" checked> B</label>
-    </fieldset>
-    <button id="envoyer" type="submit">Envoyer au Soviet</button>
-  </form>
-  <p id="etat" role="status" aria-live="polite"></p>
-  <div id="reponse" data-titre="Communiqué officiel"></div>
-  <footer id="pied">★ Le plan quinquennal du support ★</footer>
+
+  <main class="mx-auto max-w-3xl px-6 pt-10 pb-16">
+
+    <header class="mb-10 text-center" data-role="entete">
+      <div id="embleme" aria-hidden="true" class="text-8xl leading-none"></div>
+      <p id="sous-titre" class="mt-3 text-lg font-bold" data-role="casse"></p>
+      <h1 class="my-2 text-6xl leading-[.9] font-bold sm:text-8xl" data-role="titre">CampusDesk</h1>
+      <p id="slogan" data-role="slogan"></p>
+    </header>
+
+    <form id="formulaire" data-role="carte">
+      <span id="etiquette-requete" data-role="etiquette"></span>
+      <label for="question" id="libelle" class="mb-2 block font-bold" data-role="casse"></label>
+      <textarea id="question" maxlength="1000" required data-role="champ"></textarea>
+
+      <fieldset data-role="cadre">
+        <legend class="px-2 font-bold" data-role="casse">Prompt</legend>
+        <label class="flex cursor-pointer items-center gap-2 text-xl">
+          <input type="radio" name="prompt" value="A" data-role="radio"> A
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xl">
+          <input type="radio" name="prompt" value="B" checked data-role="radio"> B
+        </label>
+      </fieldset>
+
+      <button id="envoyer" type="submit" data-role="bouton"></button>
+    </form>
+
+    <p id="etat" role="status" aria-live="polite" class="hidden"></p>
+
+    <section id="bloc-reponse" class="hidden" data-role="carte">
+      <span id="etiquette-reponse" data-role="etiquette"></span>
+      <div id="reponse" data-role="reponse"></div>
+    </section>
+
+    <footer id="pied" class="mt-12 text-center font-bold" data-role="pied"></footer>
   </main>
-
-  <script>
-    const formulaire = document.getElementById("formulaire")
-    const champ = document.getElementById("question")
-    const bouton = document.getElementById("envoyer")
-    const etat = document.getElementById("etat")
-    const zoneReponse = document.getElementById("reponse")
-
-    // Textes de la page pour chaque IA
-    const IAS = {
-      sovietique: { embleme: "☭", sousTitre: "Commissariat du Peuple à l’Assistance", slogan: "Prolétaires de tous les campus, unissez-vous !",
-        libelle: "Ta question, camarade", bouton: "Envoyer au Soviet", requete: "Requête au Comité", reponse: "Communiqué officiel",
-        pied: "★ Le plan quinquennal du support ★", attente: "Le Comité délibère, camarade…" },
-      chat: { embleme: "🐱", sousTitre: "Service client félin", slogan: "Miaou. Ne pas déranger pendant la sieste.",
-        libelle: "Ta question, humain", bouton: "Miaouler", requete: "Demande de croquettes", reponse: "Le chat a parlé",
-        pied: "🐾 Support assuré entre deux siestes 🐾", attente: "Le chat s’étire… rrrrr…" },
-      binaire: { embleme: "01", sousTitre: "Terminal CampusDesk v1.0", slogan: "01001000 01101001 — Hello, World",
-        libelle: "> input", bouton: "Exécuter", requete: "stdin", reponse: "stdout",
-        pied: "// 0 bug connu (ou presque)", attente: "Calcul en cours… 0101…" },
-      modo: { embleme: "🛡️", sousTitre: "#support · serveur CampusDesk", slogan: "Lisez le #règlement avant de poster.",
-        libelle: "Envoyer un message dans #support", bouton: "Envoyer", requete: "#support", reponse: "Modo CampusDesk 🛡️",
-        pied: "Ne pingez pas les admins, merci.", attente: "Modo CampusDesk est en train d’écrire…" },
-    }
-
-    function choisirIA(ia) {
-      if (!IAS[ia]) ia = "sovietique"
-      const t = IAS[ia]
-      document.body.dataset.ia = ia
-      document.getElementById("embleme").textContent = t.embleme
-      document.getElementById("sous-titre").textContent = t.sousTitre
-      document.getElementById("slogan").textContent = t.slogan
-      document.getElementById("libelle").textContent = t.libelle
-      document.getElementById("pied").textContent = t.pied
-      bouton.textContent = t.bouton
-      formulaire.dataset.titre = t.requete
-      zoneReponse.dataset.titre = t.reponse
-      zoneReponse.textContent = ""
-      afficherEtat("")
-      document.querySelectorAll(".ias button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ia === ia))
-      localStorage.setItem("ia", ia)
-    }
-
-    document.querySelector(".ias").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-ia]")
-      if (b && !bouton.disabled) choisirIA(b.dataset.ia)
-    })
-
-    // Retire la mise en forme Markdown pour afficher du texte propre
-    function texteBrut(md) {
-      return md
-        .replace(/\*\*(.+?)\*\*|__(.+?)__/g, "$1$2")
-        .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2")
-        .replace(/`([^`]+)`/g, "$1")
-        .replace(/^#{1,6}\s+/gm, "")
-        .replace(/^\s*[-*]\s+/gm, "• ")
-        .trim()
-    }
-
-    function afficherEtat(texte, erreur = false) {
-      etat.textContent = texte
-      etat.className = erreur ? "erreur" : ""
-    }
-
-    formulaire.addEventListener("submit", async (e) => {
-      e.preventDefault()
-      const question = champ.value.trim()
-      if (!question) return afficherEtat("Saisissez une question.", true)
-
-      bouton.disabled = true
-      zoneReponse.textContent = ""
-      afficherEtat(IAS[document.body.dataset.ia].attente)
-
-      try {
-        const res = await fetch("/api/question", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, prompt: formulaire.elements.prompt.value, ia: document.body.dataset.ia }),
-          signal: AbortSignal.timeout(180000),
-        })
-        const donnees = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(donnees.erreur || `Erreur ${res.status}`)
-        zoneReponse.textContent = texteBrut(donnees.reponse) // textContent : aucun HTML interprété
-        afficherEtat("")
-      } catch (err) {
-        const message = err.name === "TimeoutError"
-          ? "La réponse a pris plus de 180 secondes."
-          : err.message || "Une erreur est survenue."
-        afficherEtat(`${message} Vous pouvez réessayer.`, true)
-      } finally {
-        bouton.disabled = false
-      }
-    })
-    choisirIA(localStorage.getItem("ia"))
-  </script>
 </body>
 </html>

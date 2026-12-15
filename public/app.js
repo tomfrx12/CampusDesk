@@ -1,0 +1,235 @@
+// ─── Classes Tailwind communes à toutes les IA ───────────────────────────
+const COMMUN = {
+  page: "min-h-screen",
+  nav: "sticky top-0 z-10 flex flex-wrap justify-center gap-2 border-b-4 px-4 py-3 backdrop-blur",
+  onglet: "cursor-pointer rounded border-[3px] px-4 py-2 font-bold transition",
+  entete: "mb-10 text-center",
+  titre: "my-2 text-6xl leading-[.9] font-bold sm:text-8xl",
+  slogan: "mt-3 inline-block px-6 py-2 font-bold",
+  carte: "relative mt-10 px-6 pt-8 pb-6 first:mt-0",
+  etiquette: "absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-0.5 text-sm font-bold",
+  champ: "min-h-32 w-full resize-y p-3 focus:outline-3 focus:outline-offset-2",
+  cadre: "mt-4 flex gap-6 px-4 pt-1 pb-2",
+  radio: "size-5",
+  bouton: "mt-5 w-full cursor-pointer py-3 text-2xl font-bold transition disabled:cursor-wait disabled:opacity-60",
+  reponse: "text-lg leading-relaxed break-words whitespace-pre-wrap",
+  pied: "mt-12 text-center font-bold",
+  etat: "mt-6 px-4 py-2 text-center font-bold",
+}
+
+// ─── Thème et textes de chaque IA ────────────────────────────────────────
+const IAS = {
+  sovietique: {
+    textes: {
+      embleme: "☭", sousTitre: "Commissariat du Peuple à l’Assistance", slogan: "Prolétaires de tous les campus, unissez-vous !",
+      libelle: "Ta question, camarade", bouton: "Envoyer au Soviet", requete: "★ Requête au Comité ★", reponse: "★ Communiqué officiel ★",
+      pied: "★ Le plan quinquennal du support ★", attente: "Le Comité délibère, camarade…",
+    },
+    classes: {
+      page: "font-[Oswald,Impact,'Arial_Narrow',sans-serif] text-stone-950 bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-red-700)_0_6deg,var(--color-red-900)_6deg_12deg)] bg-fixed",
+      nav: "bg-stone-950/90 border-yellow-400",
+      onglet: "uppercase tracking-wider border-amber-100/80 text-amber-100 hover:border-yellow-400 hover:text-yellow-400",
+      ongletActif: "uppercase tracking-wider border-yellow-400 bg-yellow-400 text-stone-950",
+      entete: "text-yellow-400 drop-shadow-[.25rem_.25rem_0_#0c0a09]",
+      titre: "uppercase tracking-wide",
+      casse: "uppercase tracking-[.2em]",
+      slogan: "uppercase tracking-widest bg-stone-950 text-yellow-400",
+      carte: "border-[5px] border-stone-950 bg-amber-100 shadow-[.7rem_.7rem_0_#0c0a09]",
+      etiquette: "uppercase tracking-widest border-[3px] border-stone-950 bg-red-700 text-yellow-400",
+      champ: "font-mono border-[3px] border-stone-950 bg-amber-50 focus:outline-red-700",
+      cadre: "border-[3px] border-stone-950",
+      radio: "accent-red-700",
+      bouton: "uppercase tracking-widest border-4 border-stone-950 bg-red-700 text-yellow-400 shadow-[.35rem_.35rem_0_#0c0a09] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      reponse: "font-mono",
+      pied: "uppercase tracking-[.3em] text-yellow-400 drop-shadow-[.15rem_.15rem_0_#0c0a09]",
+      etat: "uppercase tracking-wider bg-stone-950 text-yellow-400",
+      erreur: "uppercase tracking-wider border-[3px] border-stone-950 bg-yellow-400 text-red-900",
+    },
+  },
+  chat: {
+    textes: {
+      embleme: "🐱", sousTitre: "Service client félin", slogan: "Miaou. Ne pas déranger pendant la sieste.",
+      libelle: "Ta question, humain", bouton: "Miaouler", requete: "🐾 Demande de croquettes 🐾", reponse: "🐾 Le chat a parlé 🐾",
+      pied: "🐾 Support assuré entre deux siestes 🐾", attente: "Le chat s’étire… rrrrr…",
+    },
+    classes: {
+      page: "font-['Comic_Sans_MS','Chalkboard_SE',cursive] text-stone-700 bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-pink-200)_0_8deg,var(--color-pink-100)_8deg_16deg)] bg-fixed",
+      nav: "bg-pink-300/90 border-pink-500",
+      onglet: "rounded-full border-white text-white hover:bg-white/30",
+      ongletActif: "rounded-full border-white bg-white text-pink-500",
+      entete: "text-stone-700",
+      titre: "",
+      casse: "",
+      slogan: "rounded-full bg-pink-400 text-white",
+      carte: "rounded-3xl border-4 border-stone-700 bg-orange-50 shadow-[.5rem_.5rem_0_#44403c]",
+      etiquette: "rounded-full border-[3px] border-stone-700 bg-pink-400 text-white",
+      champ: "rounded-2xl border-[3px] border-stone-700 bg-white focus:outline-pink-400",
+      cadre: "rounded-2xl border-[3px] border-stone-700",
+      radio: "accent-pink-500",
+      bouton: "rounded-full border-4 border-stone-700 bg-pink-400 text-white shadow-[.35rem_.35rem_0_#44403c] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      reponse: "",
+      pied: "text-stone-700",
+      etat: "rounded-full bg-stone-700 text-white",
+      erreur: "rounded-full border-[3px] border-stone-700 bg-pink-400 text-white",
+    },
+  },
+  binaire: {
+    textes: {
+      embleme: "01", sousTitre: "Terminal CampusDesk v1.0", slogan: "01001000 01101001 — Hello, World",
+      libelle: "> input", bouton: "Exécuter", requete: "stdin", reponse: "stdout",
+      pied: "// 0 bug connu (ou presque)", attente: "Calcul en cours… 0101…",
+    },
+    classes: {
+      page: "font-mono text-green-400 bg-black bg-[repeating-linear-gradient(0deg,#000_0_2px,#031a0b_2px_4px)]",
+      nav: "bg-black/90 border-green-400",
+      onglet: "border-green-400/50 text-green-400 hover:border-green-400",
+      ongletActif: "border-green-400 bg-green-400 text-black",
+      entete: "text-green-400 drop-shadow-[0_0_.75rem_#4ade80]",
+      titre: "",
+      casse: "",
+      slogan: "border-2 border-green-400 text-green-400",
+      carte: "border-2 border-green-400 bg-black shadow-[0_0_1.2rem_rgb(74_222_128/.35)]",
+      etiquette: "border-2 border-green-400 bg-black text-green-400",
+      champ: "border-2 border-green-400 bg-black text-green-400 caret-green-400 focus:outline-green-400",
+      cadre: "border-2 border-green-400",
+      radio: "accent-green-400",
+      bouton: "border-2 border-green-400 bg-green-400 text-black hover:bg-green-300",
+      reponse: "break-all",
+      pied: "text-green-400/70",
+      etat: "border-2 border-green-400 text-green-400",
+      erreur: "border-2 border-red-500 text-red-500",
+    },
+  },
+  modo: {
+    textes: {
+      embleme: "🛡️", sousTitre: "#support · serveur CampusDesk", slogan: "Lisez le #règlement avant de poster.",
+      libelle: "Envoyer un message dans #support", bouton: "Envoyer", requete: "#support", reponse: "Modo CampusDesk 🛡️",
+      pied: "Ne pingez pas les admins, merci.", attente: "Modo CampusDesk est en train d’écrire…",
+    },
+    classes: {
+      page: "font-['Segoe_UI','Helvetica_Neue',Arial,sans-serif] text-zinc-100 bg-[#313338]",
+      nav: "bg-[#1e1f22]/95 border-[#5865f2]",
+      onglet: "rounded-md border-transparent text-zinc-300 hover:bg-white/10",
+      ongletActif: "rounded-md border-[#5865f2] bg-[#5865f2] text-white",
+      entete: "text-white",
+      titre: "",
+      casse: "",
+      slogan: "rounded-md bg-[#1e1f22] text-zinc-300",
+      carte: "rounded-lg bg-[#2b2d31]",
+      etiquette: "rounded-md bg-[#5865f2] text-white",
+      champ: "rounded-lg bg-[#383a40] text-zinc-100 focus:outline-[#5865f2]",
+      cadre: "rounded-lg border border-zinc-600",
+      radio: "accent-[#5865f2]",
+      bouton: "rounded-md bg-[#5865f2] text-white hover:bg-[#4752c4]",
+      reponse: "border-l-4 border-[#5865f2] pl-4",
+      pied: "text-zinc-400",
+      etat: "rounded-md bg-[#1e1f22] text-zinc-300",
+      erreur: "rounded-md bg-[#da373c] text-white",
+    },
+  },
+}
+
+const DELAI_MAX = 180_000
+
+const $ = (id) => document.getElementById(id)
+const formulaire = $("formulaire")
+const champ = $("question")
+const bouton = $("envoyer")
+const etat = $("etat")
+const blocReponse = $("bloc-reponse")
+const zoneReponse = $("reponse")
+
+let iaActive = "sovietique"
+
+// Remplace les classes de thème d'un élément, en gardant ses classes de mise en page
+function appliquer(el, role, ia) {
+  el.dataset.base ??= el.className
+  el.className = [el.dataset.base, COMMUN[role], IAS[ia].classes[role]].filter(Boolean).join(" ")
+}
+
+function afficherEtat(texte, erreur = false) {
+  etat.textContent = texte
+  const c = IAS[iaActive].classes
+  etat.className = texte ? `${COMMUN.etat} ${erreur ? c.erreur : c.etat}` : "hidden"
+}
+
+function afficherReponse(texte) {
+  zoneReponse.textContent = texte // textContent : aucun HTML interprété
+  blocReponse.classList.toggle("hidden", !texte)
+}
+
+function choisirIA(ia) {
+  if (!IAS[ia]) ia = "sovietique"
+  iaActive = ia
+  const { textes: t, classes: c } = IAS[ia]
+
+  for (const el of document.querySelectorAll("[data-role]")) {
+    if (el.dataset.role !== "onglet") appliquer(el, el.dataset.role, ia)
+  }
+  for (const b of document.querySelectorAll("#ias button")) {
+    const actif = b.dataset.ia === ia
+    b.setAttribute("aria-pressed", actif)
+    b.className = `${COMMUN.onglet} ${actif ? c.ongletActif : c.onglet}`
+  }
+
+  $("embleme").textContent = t.embleme
+  $("sous-titre").textContent = t.sousTitre
+  $("slogan").textContent = t.slogan
+  $("libelle").textContent = t.libelle
+  $("etiquette-requete").textContent = t.requete
+  $("etiquette-reponse").textContent = t.reponse
+  $("pied").textContent = t.pied
+  bouton.textContent = t.bouton
+
+  afficherReponse("")
+  afficherEtat("")
+  localStorage.setItem("ia", ia)
+}
+
+// Retire la mise en forme Markdown pour afficher du texte propre
+function texteBrut(md) {
+  return md
+    .replace(/\*\*(.+?)\*\*|__(.+?)__/g, "$1$2")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "• ")
+    .trim()
+}
+
+async function envoyerQuestion(e) {
+  e.preventDefault()
+  const question = champ.value.trim()
+  if (!question) return afficherEtat("Saisissez une question.", true)
+
+  bouton.disabled = true
+  afficherReponse("")
+  afficherEtat(IAS[iaActive].textes.attente)
+
+  try {
+    const res = await fetch("/api/question", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, prompt: formulaire.elements.prompt.value, ia: iaActive }),
+      signal: AbortSignal.timeout(DELAI_MAX),
+    })
+    const donnees = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(donnees.erreur || `Erreur ${res.status}`)
+    afficherReponse(texteBrut(donnees.reponse))
+    afficherEtat("")
+  } catch (err) {
+    const message = err.name === "TimeoutError"
+      ? `La réponse a pris plus de ${DELAI_MAX / 1000} secondes.`
+      : err.message || "Une erreur est survenue."
+    afficherEtat(`${message} Vous pouvez réessayer.`, true)
+  } finally {
+    bouton.disabled = false
+  }
+}
+
+$("ias").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ia]")
+  if (b && !bouton.disabled) choisirIA(b.dataset.ia)
+})
+formulaire.addEventListener("submit", envoyerQuestion)
+choisirIA(localStorage.getItem("ia"))
