@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusDesk – Assistant</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    textarea { width: 100%; min-height: 6rem; font: inherit; box-sizing: border-box; }
+    button { margin-top: .5rem; padding: .5rem 1rem; font: inherit; }
+    #etat { color: #555; min-height: 1.5em; }
+    #etat.erreur { color: #b00020; }
+    #reponse { white-space: pre-wrap; background: #f5f5f5; padding: 1rem; border-radius: 6px; }
+    #reponse:empty { display: none; }
+  </style>
+</head>
+<body>
+  <h1>CampusDesk</h1>
+  <form id="formulaire">
+    <label for="question">Votre question</label>
+    <textarea id="question" maxlength="1000" required></textarea>
+    <button id="envoyer" type="submit">Envoyer</button>
+  </form>
+  <p id="etat" role="status" aria-live="polite"></p>
+  <div id="reponse"></div>
+
+  <script>
+    const formulaire = document.getElementById("formulaire")
+    const champ = document.getElementById("question")
+    const bouton = document.getElementById("envoyer")
+    const etat = document.getElementById("etat")
+    const zoneReponse = document.getElementById("reponse")
+
+    function afficherEtat(texte, erreur = false) {
+      etat.textContent = texte
+      etat.className = erreur ? "erreur" : ""
+    }
+
+    formulaire.addEventListener("submit", async (e) => {
+      e.preventDefault()
+      const question = champ.value.trim()
+      if (!question) return afficherEtat("Saisissez une question.", true)
+
+      bouton.disabled = true
+      zoneReponse.textContent = ""
+      afficherEtat("Recherche de la réponse…")
+
+      try {
+        const res = await fetch("/api/question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+          signal: AbortSignal.timeout(30000),
+        })
+        const donnees = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(donnees.erreur || `Erreur ${res.status}`)
+        zoneReponse.textContent = donnees.reponse // textContent : aucun HTML interprété
+        afficherEtat("")
+      } catch (err) {
+        const message = err.name === "TimeoutError"
+          ? "La réponse a pris plus de 30 secondes."
+          : err.message || "Une erreur est survenue."
+        afficherEtat(`${message} Vous pouvez réessayer.`, true)
+      } finally {
+        bouton.disabled = false
+      }
+    })
+  </script>
+</body>
+</html>
