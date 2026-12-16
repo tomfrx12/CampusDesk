@@ -19,6 +19,33 @@ const COMMUN = {
 
 // ─── Thème et textes de chaque IA ────────────────────────────────────────
 const IAS = {
+  classique: {
+    textes: {
+      embleme: "💬", sousTitre: "Assistant du support", slogan: "Posez votre question sur CampusDesk.",
+      libelle: "Votre question", bouton: "Envoyer", requete: "Question", reponse: "Réponse",
+      pied: "CampusDesk · Support", attente: "Recherche de la réponse…",
+    },
+    classes: {
+      page: "font-sans text-slate-800 bg-slate-100",
+      nav: "bg-white/90 border-slate-300",
+      onglet: "rounded-lg border-slate-300 text-slate-600 hover:border-slate-500 hover:text-slate-900",
+      ongletActif: "rounded-lg border-blue-600 bg-blue-600 text-white",
+      entete: "text-slate-900",
+      titre: "",
+      casse: "",
+      slogan: "rounded-lg bg-white text-slate-600",
+      carte: "rounded-xl border border-slate-200 bg-white shadow-sm",
+      etiquette: "rounded-md bg-blue-600 text-white",
+      champ: "rounded-lg border border-slate-300 bg-white focus:outline-blue-600",
+      cadre: "rounded-lg border border-slate-300",
+      radio: "accent-blue-600",
+      bouton: "rounded-lg bg-blue-600 text-white hover:bg-blue-700",
+      reponse: "",
+      pied: "text-slate-500",
+      etat: "rounded-lg bg-white text-slate-600",
+      erreur: "rounded-lg bg-red-600 text-white",
+    },
+  },
   sovietique: {
     textes: {
       embleme: "☭", sousTitre: "Commissariat du Peuple à l’Assistance", slogan: "Prolétaires de tous les campus, unissez-vous !",
