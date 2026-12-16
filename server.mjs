@@ -30,10 +30,22 @@ async function interroger(question, ia, variante) {
   const transformer = PERSONNALITES[ia].transformer
   return {
     reponse: transformer ? transformer(texte) : texte,
-    sources: passages.map((p) => p.id),
+    passages: passages.map(({ id, titre, texte, score }) => ({ id, titre, texte, score })),
+    citations: verifierCitations(texte, passages),
   }
 }
 
+// Identifiants [XXX-00] cités dans la réponse (avant transformation),
+// séparés entre ceux qui ont bien été envoyés au modèle et les autres.
+// Une citation valide ne prouve pas que la réponse est juste.
+function verifierCitations(texte, passages) {
+  const envoyes = new Set(passages.map((p) => p.id))
+  const cites = [...new Set([...texte.matchAll(/\[([A-Z]+-\d+)\]/g)].map((m) => m[1]))]
+  return {
+    valides: cites.filter((id) => envoyes.has(id)),
+    inconnues: cites.filter((id) => !envoyes.has(id)),
+  }
+}
 
 const app = express()
 app.use(express.json({ limit: "10kb" }))
@@ -55,9 +67,11 @@ app.post("/api/question", async (req, res) => {
   const variante = req.body?.prompt === "A" ? "A" : "B"
   const ia = Object.hasOwn(PERSONNALITES, req.body?.ia) ? req.body.ia : "sovietique"
   try {
-    const { reponse, sources } = await interroger(question, ia, variante)
-    await enregistrer({ ia, prompt: variante, question, sources, reponse })
-    res.json({ reponse, sources })
+    const debut = performance.now()
+    const { reponse, passages, citations } = await interroger(question, ia, variante)
+    const dureeMs = Math.round(performance.now() - debut)
+    await enregistrer({ ia, prompt: variante, question, reponse, passages, citations, dureeMs })
+    res.json({ reponse, passages, citations, dureeMs })
   } catch (err) {
     console.error(err)
     const delai = err instanceof OpenAI.APIConnectionTimeoutError
