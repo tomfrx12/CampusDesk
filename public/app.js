@@ -154,6 +154,33 @@ const IAS = {
       erreur: "rounded-md bg-[#da373c] text-white",
     },
   },
+  pirate: {
+    textes: {
+      embleme: "🏴‍☠️", sousTitre: "Le navire du support", slogan: "Arrr ! Qui cherche trouve, moussaillon.",
+      libelle: "Ta question, moussaillon", bouton: "À l’abordage !", requete: "⚓ Message en bouteille ⚓", reponse: "🦜 Parole de capitaine 🦜",
+      pied: "☠ Le trésor, c’est la documentation ☠", attente: "Le capitaine consulte la carte…",
+    },
+    classes: {
+      page: "font-[Georgia,'Times_New_Roman',serif] text-amber-950 bg-[repeating-linear-gradient(170deg,var(--color-sky-700)_0_18px,var(--color-sky-800)_18px_36px)] bg-fixed",
+      nav: "bg-amber-950/90 border-amber-500",
+      onglet: "border-amber-200/70 text-amber-100 hover:border-amber-400 hover:text-amber-400",
+      ongletActif: "border-amber-400 bg-amber-400 text-amber-950",
+      entete: "text-amber-100 drop-shadow-[.2rem_.2rem_0_#451a03]",
+      titre: "italic",
+      casse: "italic",
+      slogan: "bg-amber-950 text-amber-300 italic",
+      carte: "border-4 border-amber-900 bg-amber-100 shadow-[.6rem_.6rem_0_#451a03]",
+      etiquette: "border-[3px] border-amber-900 bg-amber-950 text-amber-300 italic",
+      champ: "border-[3px] border-amber-900 bg-amber-50 focus:outline-amber-700",
+      cadre: "border-[3px] border-amber-900",
+      radio: "accent-amber-800",
+      bouton: "border-4 border-amber-950 bg-amber-800 text-amber-100 shadow-[.35rem_.35rem_0_#451a03] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      reponse: "",
+      pied: "text-amber-100 drop-shadow-[.15rem_.15rem_0_#451a03]",
+      etat: "bg-amber-950 text-amber-300",
+      erreur: "border-[3px] border-amber-950 bg-red-800 text-amber-100",
+    },
+  },
 }
 
 const DELAI_MAX = 180_000
