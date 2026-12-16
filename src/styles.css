@@ -1,1 +1,4 @@
 @import "tailwindcss";
+
+/* Dark mode piloté par la classe .dark sur <html> (bouton 🌙 de la barre de navigation) */
+@custom-variant dark (&:where(.dark, .dark *));

@@ -26,23 +26,23 @@ const IAS = {
       pied: "CampusDesk · Support", attente: "Recherche de la réponse…",
     },
     classes: {
-      page: "font-sans text-slate-800 bg-slate-100",
-      nav: "bg-white/90 border-slate-300",
-      onglet: "rounded-lg border-slate-300 text-slate-600 hover:border-slate-500 hover:text-slate-900",
+      page: "font-sans text-slate-800 bg-slate-100 dark:text-slate-200 dark:bg-slate-900",
+      nav: "bg-white/90 border-slate-300 dark:bg-slate-950/90 dark:border-slate-700",
+      onglet: "rounded-lg border-slate-300 text-slate-600 hover:border-slate-500 hover:text-slate-900 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-400 dark:hover:text-white",
       ongletActif: "rounded-lg border-blue-600 bg-blue-600 text-white",
-      entete: "text-slate-900",
+      entete: "text-slate-900 dark:text-white",
       titre: "",
       casse: "",
-      slogan: "rounded-lg bg-white text-slate-600",
-      carte: "rounded-xl border border-slate-200 bg-white shadow-sm",
+      slogan: "rounded-lg bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+      carte: "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800",
       etiquette: "rounded-md bg-blue-600 text-white",
-      champ: "rounded-lg border border-slate-300 bg-white focus:outline-blue-600",
-      cadre: "rounded-lg border border-slate-300",
+      champ: "rounded-lg border border-slate-300 bg-white focus:outline-blue-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100",
+      cadre: "rounded-lg border border-slate-300 dark:border-slate-600",
       radio: "accent-blue-600",
       bouton: "rounded-lg bg-blue-600 text-white hover:bg-blue-700",
       reponse: "",
-      pied: "text-slate-500",
-      etat: "rounded-lg bg-white text-slate-600",
+      pied: "text-slate-500 dark:text-slate-400",
+      etat: "rounded-lg bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300",
       erreur: "rounded-lg bg-red-600 text-white",
     },
   },
@@ -53,7 +53,7 @@ const IAS = {
       pied: "★ Le plan quinquennal du support ★", attente: "Le Comité délibère, camarade…",
     },
     classes: {
-      page: "font-[Oswald,Impact,'Arial_Narrow',sans-serif] text-stone-950 bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-red-700)_0_6deg,var(--color-red-900)_6deg_12deg)] bg-fixed",
+      page: "font-[Oswald,Impact,'Arial_Narrow',sans-serif] text-stone-950 bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-red-700)_0_6deg,var(--color-red-900)_6deg_12deg)] bg-fixed dark:text-amber-100 dark:bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-red-950)_0_6deg,var(--color-stone-950)_6deg_12deg)]",
       nav: "bg-stone-950/90 border-yellow-400",
       onglet: "uppercase tracking-wider border-amber-100/80 text-amber-100 hover:border-yellow-400 hover:text-yellow-400",
       ongletActif: "uppercase tracking-wider border-yellow-400 bg-yellow-400 text-stone-950",
@@ -61,16 +61,16 @@ const IAS = {
       titre: "uppercase tracking-wide",
       casse: "uppercase tracking-[.2em]",
       slogan: "uppercase tracking-widest bg-stone-950 text-yellow-400",
-      carte: "border-[5px] border-stone-950 bg-amber-100 shadow-[.7rem_.7rem_0_#0c0a09]",
-      etiquette: "uppercase tracking-widest border-[3px] border-stone-950 bg-red-700 text-yellow-400",
-      champ: "font-mono border-[3px] border-stone-950 bg-amber-50 focus:outline-red-700",
-      cadre: "border-[3px] border-stone-950",
+      carte: "border-[5px] border-stone-950 bg-amber-100 shadow-[.7rem_.7rem_0_#0c0a09] dark:border-yellow-400 dark:bg-stone-900 dark:shadow-[.7rem_.7rem_0_#7f1d1d]",
+      etiquette: "uppercase tracking-widest border-[3px] border-stone-950 bg-red-700 text-yellow-400 dark:border-yellow-400",
+      champ: "font-mono border-[3px] border-stone-950 bg-amber-50 focus:outline-red-700 dark:border-yellow-400 dark:bg-stone-950 dark:text-amber-100",
+      cadre: "border-[3px] border-stone-950 dark:border-yellow-400",
       radio: "accent-red-700",
-      bouton: "uppercase tracking-widest border-4 border-stone-950 bg-red-700 text-yellow-400 shadow-[.35rem_.35rem_0_#0c0a09] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      bouton: "uppercase tracking-widest border-4 border-stone-950 bg-red-700 text-yellow-400 shadow-[.35rem_.35rem_0_#0c0a09] hover:-translate-0.5 active:translate-1 active:shadow-none dark:border-yellow-400 dark:shadow-[.35rem_.35rem_0_#7f1d1d]",
       reponse: "font-mono",
       pied: "uppercase tracking-[.3em] text-yellow-400 drop-shadow-[.15rem_.15rem_0_#0c0a09]",
       etat: "uppercase tracking-wider bg-stone-950 text-yellow-400",
-      erreur: "uppercase tracking-wider border-[3px] border-stone-950 bg-yellow-400 text-red-900",
+      erreur: "uppercase tracking-wider border-[3px] border-stone-950 bg-yellow-400 text-red-900 dark:border-yellow-400",
     },
   },
   chat: {
@@ -80,24 +80,24 @@ const IAS = {
       pied: "🐾 Support assuré entre deux siestes 🐾", attente: "Le chat s’étire… rrrrr…",
     },
     classes: {
-      page: "font-['Comic_Sans_MS','Chalkboard_SE',cursive] text-stone-700 bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-pink-200)_0_8deg,var(--color-pink-100)_8deg_16deg)] bg-fixed",
-      nav: "bg-pink-300/90 border-pink-500",
+      page: "font-['Comic_Sans_MS','Chalkboard_SE',cursive] text-stone-700 bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-pink-200)_0_8deg,var(--color-pink-100)_8deg_16deg)] bg-fixed dark:text-pink-100 dark:bg-[repeating-conic-gradient(from_0deg_at_50%_0,var(--color-pink-950)_0_8deg,var(--color-stone-900)_8deg_16deg)]",
+      nav: "bg-pink-300/90 border-pink-500 dark:bg-pink-950/90 dark:border-pink-400",
       onglet: "rounded-full border-white text-white hover:bg-white/30",
-      ongletActif: "rounded-full border-white bg-white text-pink-500",
-      entete: "text-stone-700",
+      ongletActif: "rounded-full border-white bg-white text-pink-500 dark:bg-pink-300 dark:border-pink-300 dark:text-pink-950",
+      entete: "text-stone-700 dark:text-pink-100",
       titre: "",
       casse: "",
       slogan: "rounded-full bg-pink-400 text-white",
-      carte: "rounded-3xl border-4 border-stone-700 bg-orange-50 shadow-[.5rem_.5rem_0_#44403c]",
-      etiquette: "rounded-full border-[3px] border-stone-700 bg-pink-400 text-white",
-      champ: "rounded-2xl border-[3px] border-stone-700 bg-white focus:outline-pink-400",
-      cadre: "rounded-2xl border-[3px] border-stone-700",
+      carte: "rounded-3xl border-4 border-stone-700 bg-orange-50 shadow-[.5rem_.5rem_0_#44403c] dark:border-pink-300 dark:bg-stone-800 dark:shadow-[.5rem_.5rem_0_#f9a8d4]",
+      etiquette: "rounded-full border-[3px] border-stone-700 bg-pink-400 text-white dark:border-pink-300",
+      champ: "rounded-2xl border-[3px] border-stone-700 bg-white focus:outline-pink-400 dark:border-pink-300 dark:bg-stone-900 dark:text-pink-50",
+      cadre: "rounded-2xl border-[3px] border-stone-700 dark:border-pink-300",
       radio: "accent-pink-500",
-      bouton: "rounded-full border-4 border-stone-700 bg-pink-400 text-white shadow-[.35rem_.35rem_0_#44403c] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      bouton: "rounded-full border-4 border-stone-700 bg-pink-400 text-white shadow-[.35rem_.35rem_0_#44403c] hover:-translate-0.5 active:translate-1 active:shadow-none dark:border-pink-300 dark:shadow-[.35rem_.35rem_0_#f9a8d4]",
       reponse: "",
-      pied: "text-stone-700",
-      etat: "rounded-full bg-stone-700 text-white",
-      erreur: "rounded-full border-[3px] border-stone-700 bg-pink-400 text-white",
+      pied: "text-stone-700 dark:text-pink-100",
+      etat: "rounded-full bg-stone-700 text-white dark:bg-pink-300 dark:text-stone-900",
+      erreur: "rounded-full border-[3px] border-stone-700 bg-pink-400 text-white dark:border-pink-300",
     },
   },
   binaire: {
@@ -161,7 +161,7 @@ const IAS = {
       pied: "☠ Le trésor, c’est la documentation ☠", attente: "Le capitaine consulte la carte…",
     },
     classes: {
-      page: "font-[Georgia,'Times_New_Roman',serif] text-amber-950 bg-[repeating-linear-gradient(170deg,var(--color-sky-700)_0_18px,var(--color-sky-800)_18px_36px)] bg-fixed",
+      page: "font-[Georgia,'Times_New_Roman',serif] text-amber-950 bg-[repeating-linear-gradient(170deg,var(--color-sky-700)_0_18px,var(--color-sky-800)_18px_36px)] bg-fixed dark:text-amber-100 dark:bg-[repeating-linear-gradient(170deg,var(--color-slate-900)_0_18px,var(--color-slate-950)_18px_36px)]",
       nav: "bg-amber-950/90 border-amber-500",
       onglet: "border-amber-200/70 text-amber-100 hover:border-amber-400 hover:text-amber-400",
       ongletActif: "border-amber-400 bg-amber-400 text-amber-950",
@@ -169,12 +169,12 @@ const IAS = {
       titre: "italic",
       casse: "italic",
       slogan: "bg-amber-950 text-amber-300 italic",
-      carte: "border-4 border-amber-900 bg-amber-100 shadow-[.6rem_.6rem_0_#451a03]",
-      etiquette: "border-[3px] border-amber-900 bg-amber-950 text-amber-300 italic",
-      champ: "border-[3px] border-amber-900 bg-amber-50 focus:outline-amber-700",
-      cadre: "border-[3px] border-amber-900",
+      carte: "border-4 border-amber-900 bg-amber-100 shadow-[.6rem_.6rem_0_#451a03] dark:border-amber-500 dark:bg-stone-900 dark:shadow-[.6rem_.6rem_0_#000]",
+      etiquette: "border-[3px] border-amber-900 bg-amber-950 text-amber-300 italic dark:border-amber-500",
+      champ: "border-[3px] border-amber-900 bg-amber-50 focus:outline-amber-700 dark:border-amber-500 dark:bg-stone-950 dark:text-amber-100",
+      cadre: "border-[3px] border-amber-900 dark:border-amber-500",
       radio: "accent-amber-800",
-      bouton: "border-4 border-amber-950 bg-amber-800 text-amber-100 shadow-[.35rem_.35rem_0_#451a03] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      bouton: "border-4 border-amber-950 bg-amber-800 text-amber-100 shadow-[.35rem_.35rem_0_#451a03] hover:-translate-0.5 active:translate-1 active:shadow-none dark:border-amber-500 dark:shadow-[.35rem_.35rem_0_#000]",
       reponse: "",
       pied: "text-amber-100 drop-shadow-[.15rem_.15rem_0_#451a03]",
       etat: "bg-amber-950 text-amber-300",
@@ -188,22 +188,22 @@ const IAS = {
       pied: "🪨 Support depuis 40 000 ans 🪨", attente: "Ougah frotter silex… faire feu…",
     },
     classes: {
-      page: "font-['Papyrus','Trebuchet_MS',fantasy] text-stone-900 bg-[radial-gradient(circle_at_50%_0,var(--color-orange-300),var(--color-amber-700)_70%)] bg-fixed",
+      page: "font-['Papyrus','Trebuchet_MS',fantasy] text-stone-900 bg-[radial-gradient(circle_at_50%_0,var(--color-orange-300),var(--color-amber-700)_70%)] bg-fixed dark:text-orange-100 dark:bg-[radial-gradient(circle_at_50%_0,var(--color-orange-900),var(--color-stone-950)_70%)]",
       nav: "bg-stone-800/90 border-orange-500",
       onglet: "rounded-[40%_60%_55%_45%] border-stone-300/70 text-stone-100 hover:border-orange-400 hover:text-orange-300",
       ongletActif: "rounded-[40%_60%_55%_45%] border-orange-500 bg-orange-500 text-stone-900",
-      entete: "text-stone-900 drop-shadow-[.15rem_.15rem_0_#fdba74]",
+      entete: "text-stone-900 drop-shadow-[.15rem_.15rem_0_#fdba74] dark:text-orange-200 dark:drop-shadow-[.15rem_.15rem_0_#000]",
       titre: "uppercase tracking-widest",
       casse: "uppercase",
       slogan: "rounded-[30%_70%_60%_40%] bg-stone-800 text-orange-300",
-      carte: "rounded-[2rem_3rem_2.5rem_3.5rem] border-[6px] border-stone-700 bg-stone-300 shadow-[.6rem_.6rem_0_#44403c]",
-      etiquette: "rounded-[40%_60%_55%_45%] border-[3px] border-stone-700 bg-orange-600 text-stone-50 uppercase",
-      champ: "rounded-2xl border-[3px] border-stone-700 bg-stone-100 focus:outline-orange-600",
-      cadre: "rounded-2xl border-[3px] border-stone-700",
+      carte: "rounded-[2rem_3rem_2.5rem_3.5rem] border-[6px] border-stone-700 bg-stone-300 shadow-[.6rem_.6rem_0_#44403c] dark:border-stone-500 dark:bg-stone-800 dark:shadow-[.6rem_.6rem_0_#000]",
+      etiquette: "rounded-[40%_60%_55%_45%] border-[3px] border-stone-700 bg-orange-600 text-stone-50 uppercase dark:border-stone-500",
+      champ: "rounded-2xl border-[3px] border-stone-700 bg-stone-100 focus:outline-orange-600 dark:border-stone-500 dark:bg-stone-900 dark:text-orange-50",
+      cadre: "rounded-2xl border-[3px] border-stone-700 dark:border-stone-500",
       radio: "accent-orange-600",
-      bouton: "rounded-[2rem_1rem_2.5rem_1.5rem] border-4 border-stone-800 bg-orange-600 text-stone-50 uppercase shadow-[.35rem_.35rem_0_#292524] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      bouton: "rounded-[2rem_1rem_2.5rem_1.5rem] border-4 border-stone-800 bg-orange-600 text-stone-50 uppercase shadow-[.35rem_.35rem_0_#292524] hover:-translate-0.5 active:translate-1 active:shadow-none dark:border-stone-500 dark:shadow-[.35rem_.35rem_0_#000]",
       reponse: "",
-      pied: "text-stone-900",
+      pied: "text-stone-900 dark:text-orange-200",
       etat: "rounded-full bg-stone-800 text-orange-300",
       erreur: "rounded-full border-[3px] border-stone-800 bg-red-700 text-stone-50",
     },
@@ -261,6 +261,25 @@ function afficherReponse(texte, donnees = {}) {
   $("duree").textContent = dureeMs ? `Durée : ${(dureeMs / 1000).toFixed(1)} s · un bon score ou une citation ne garantit pas une réponse correcte.` : ""
 }
 
+// ─── Dark mode (Binaire et Modo Discord sont sombres de toute façon) ─────
+const boutonTheme = $("theme")
+let sombre = localStorage.getItem("sombre")
+  ? localStorage.getItem("sombre") === "1"
+  : matchMedia("(prefers-color-scheme: dark)").matches
+
+function appliquerTheme() {
+  document.documentElement.classList.toggle("dark", sombre)
+  boutonTheme.textContent = sombre ? "☀️" : "🌙"
+  boutonTheme.setAttribute("aria-label", sombre ? "Passer en mode clair" : "Passer en mode sombre")
+  boutonTheme.className = `${COMMUN.onglet} ${IAS[iaActive].classes.onglet}`
+}
+
+boutonTheme.addEventListener("click", () => {
+  sombre = !sombre
+  localStorage.setItem("sombre", sombre ? "1" : "0")
+  appliquerTheme()
+})
+
 function choisirIA(ia) {
   if (!IAS[ia]) ia = "sovietique"
   iaActive = ia
@@ -269,7 +288,7 @@ function choisirIA(ia) {
   for (const el of document.querySelectorAll("[data-role]")) {
     if (el.dataset.role !== "onglet") appliquer(el, el.dataset.role, ia)
   }
-  for (const b of document.querySelectorAll("#ias button")) {
+  for (const b of document.querySelectorAll("#ias button[data-ia]")) {
     const actif = b.dataset.ia === ia
     b.setAttribute("aria-pressed", actif)
     b.className = `${COMMUN.onglet} ${actif ? c.ongletActif : c.onglet}`
@@ -287,6 +306,7 @@ function choisirIA(ia) {
   afficherReponse("")
   afficherEtat("")
   localStorage.setItem("ia", ia)
+  appliquerTheme()
 }
 
 // Retire la mise en forme Markdown pour afficher du texte propre
