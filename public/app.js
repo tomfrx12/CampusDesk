@@ -153,9 +153,31 @@ function afficherEtat(texte, erreur = false) {
   etat.className = texte ? `${COMMUN.etat} ${erreur ? c.erreur : c.etat}` : "hidden"
 }
 
-function afficherReponse(texte) {
+function afficherReponse(texte, donnees = {}) {
   zoneReponse.textContent = texte // textContent : aucun HTML interprété
   blocReponse.classList.toggle("hidden", !texte)
+
+  const { passages = [], citations, dureeMs } = donnees
+  const liste = $("passages")
+  liste.replaceChildren(...passages.map((p) => {
+    const li = document.createElement("li")
+    const entete = document.createElement("strong")
+    entete.textContent = `${p.score.toFixed(3)} · [${p.id}] ${p.titre}`
+    li.append(entete, document.createElement("br"), p.texte)
+    return li
+  }))
+
+  let note = ""
+  if (citations) {
+    note = citations.valides.length
+      ? `Sources citées : ${citations.valides.join(", ")}`
+      : "Aucune source citée."
+    if (citations.inconnues.length) {
+      note += ` ⚠️ Identifiants inconnus (non envoyés au modèle) : ${citations.inconnues.join(", ")}`
+    }
+  }
+  $("citations").textContent = note
+  $("duree").textContent = dureeMs ? `Durée : ${(dureeMs / 1000).toFixed(1)} s · un bon score ou une citation ne garantit pas une réponse correcte.` : ""
 }
 
 function choisirIA(ia) {
@@ -215,7 +237,7 @@ async function envoyerQuestion(e) {
     })
     const donnees = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(donnees.erreur || `Erreur ${res.status}`)
-    afficherReponse(texteBrut(donnees.reponse))
+    afficherReponse(texteBrut(donnees.reponse), donnees)
     afficherEtat("")
   } catch (err) {
     const message = err.name === "TimeoutError"
