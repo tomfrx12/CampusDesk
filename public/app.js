@@ -181,6 +181,33 @@ const IAS = {
       erreur: "border-[3px] border-amber-950 bg-red-800 text-amber-100",
     },
   },
+  cromagnon: {
+    textes: {
+      embleme: "🦴", sousTitre: "Caverne du support", slogan: "Ougah ! Toi demander, Ougah répondre.",
+      libelle: "Toi poser question", bouton: "Taper avec massue", requete: "🔥 Gribouillis sur pierre 🔥", reponse: "🦣 Ougah parler 🦣",
+      pied: "🪨 Support depuis 40 000 ans 🪨", attente: "Ougah frotter silex… faire feu…",
+    },
+    classes: {
+      page: "font-['Papyrus','Trebuchet_MS',fantasy] text-stone-900 bg-[radial-gradient(circle_at_50%_0,var(--color-orange-300),var(--color-amber-700)_70%)] bg-fixed",
+      nav: "bg-stone-800/90 border-orange-500",
+      onglet: "rounded-[40%_60%_55%_45%] border-stone-300/70 text-stone-100 hover:border-orange-400 hover:text-orange-300",
+      ongletActif: "rounded-[40%_60%_55%_45%] border-orange-500 bg-orange-500 text-stone-900",
+      entete: "text-stone-900 drop-shadow-[.15rem_.15rem_0_#fdba74]",
+      titre: "uppercase tracking-widest",
+      casse: "uppercase",
+      slogan: "rounded-[30%_70%_60%_40%] bg-stone-800 text-orange-300",
+      carte: "rounded-[2rem_3rem_2.5rem_3.5rem] border-[6px] border-stone-700 bg-stone-300 shadow-[.6rem_.6rem_0_#44403c]",
+      etiquette: "rounded-[40%_60%_55%_45%] border-[3px] border-stone-700 bg-orange-600 text-stone-50 uppercase",
+      champ: "rounded-2xl border-[3px] border-stone-700 bg-stone-100 focus:outline-orange-600",
+      cadre: "rounded-2xl border-[3px] border-stone-700",
+      radio: "accent-orange-600",
+      bouton: "rounded-[2rem_1rem_2.5rem_1.5rem] border-4 border-stone-800 bg-orange-600 text-stone-50 uppercase shadow-[.35rem_.35rem_0_#292524] hover:-translate-0.5 active:translate-1 active:shadow-none",
+      reponse: "",
+      pied: "text-stone-900",
+      etat: "rounded-full bg-stone-800 text-orange-300",
+      erreur: "rounded-full border-[3px] border-stone-800 bg-red-700 text-stone-50",
+    },
+  },
 }
 
 const DELAI_MAX = 180_000
