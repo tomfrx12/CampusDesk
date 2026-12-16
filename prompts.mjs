@@ -1,5 +1,5 @@
 // Prompt système = personnalité de l'IA (onglet du header) + règles A ou B.
-// Base de connaissances : uniquement les passages AUTH-01 et AUTH-02 envoyés par le serveur.
+// Base de connaissances : les trois passages les plus proches de la question, choisis par le serveur (RAG).
 
 export const PERSONNALITES = {
   classique: {
