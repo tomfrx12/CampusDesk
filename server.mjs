@@ -17,19 +17,38 @@ async function enregistrer(entree) {
 }
 const client = new OpenAI({ timeout: 600000, maxRetries: 0 })
 
-async function interroger(question, ia, variante) {
+// Texte de la réflexion du modèle : éléments « reasoning » de la réponse
+// (contenu ou résumé selon le serveur), ou balises <think> laissées dans le texte.
+function extraireReflexion(resultat) {
+  const morceaux = []
+  for (const item of resultat.output ?? []) {
+    if (item.type !== "reasoning") continue
+    for (const partie of [...(item.content ?? []), ...(item.summary ?? [])]) {
+      if (partie.text) morceaux.push(partie.text)
+    }
+  }
+  const texte = (resultat.output_text ?? "").replace(/<think>([\s\S]*?)<\/think>/g, (_, r) => {
+    morceaux.push(r)
+    return ""
+  })
+  return { reflexion: morceaux.join("\n\n").trim(), texte: texte.trim() }
+}
+
+async function interroger(question, ia, variante, reflechir) {
   const passages = await rechercher(question)
   const contexte = passages.map((p) => `[${p.id}] ${p.texte}`).join("\n\n")
   const resultat = await client.responses.create({
     model: process.env.OPENAI_MODEL,
     instructions: construirePrompt(ia, variante),
-    reasoning: { effort: "none" }, // sans réflexion : réponse en quelques secondes sur CPU
+    // Sans réflexion : réponse en quelques secondes sur CPU ; avec : plus lent, raisonnement visible
+    reasoning: { effort: reflechir ? "medium" : "none" },
     input: `Passages :\n${contexte}\n\nQuestion : ${question}`,
   })
-  const texte = resultat.output_text.trim()
+  const { reflexion, texte } = extraireReflexion(resultat)
   const transformer = PERSONNALITES[ia].transformer
   return {
     reponse: transformer ? transformer(texte) : texte,
+    reflexion,
     passages: passages.map(({ id, titre, texte, score }) => ({ id, titre, texte, score })),
     citations: verifierCitations(texte, passages),
   }
@@ -65,13 +84,14 @@ app.post("/api/question", async (req, res) => {
   }
 
   const variante = req.body?.prompt === "A" ? "A" : "B"
+  const reflechir = req.body?.reflexion === true
   const ia = Object.hasOwn(PERSONNALITES, req.body?.ia) ? req.body.ia : "sovietique"
   try {
     const debut = performance.now()
-    const { reponse, passages, citations } = await interroger(question, ia, variante)
+    const { reponse, reflexion, passages, citations } = await interroger(question, ia, variante, reflechir)
     const dureeMs = Math.round(performance.now() - debut)
-    await enregistrer({ ia, prompt: variante, question, reponse, passages, citations, dureeMs })
-    res.json({ reponse, passages, citations, dureeMs })
+    await enregistrer({ ia, prompt: variante, question, reflexion, reponse, passages, citations, dureeMs })
+    res.json({ reponse, reflexion, passages, citations, dureeMs })
   } catch (err) {
     console.error(err)
     const delai = err instanceof OpenAI.APIConnectionTimeoutError

@@ -238,7 +238,9 @@ function afficherReponse(texte, donnees = {}) {
   zoneReponse.textContent = texte // textContent : aucun HTML interprété
   blocReponse.classList.toggle("hidden", !texte)
 
-  const { passages = [], citations, dureeMs } = donnees
+  const { passages = [], citations, dureeMs, reflexion = "" } = donnees
+  $("reflexion-texte").textContent = reflexion
+  $("bloc-reflexion").classList.toggle("hidden", !reflexion)
   const liste = $("passages")
   liste.replaceChildren(...passages.map((p) => {
     const li = document.createElement("li")
@@ -333,7 +335,7 @@ async function envoyerQuestion(e) {
     const res = await fetch("/api/question", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, prompt: formulaire.elements.prompt.value, ia: iaActive }),
+      body: JSON.stringify({ question, prompt: formulaire.elements.prompt.value, ia: iaActive, reflexion: $("reflexion").checked }),
       signal: AbortSignal.timeout(DELAI_MAX),
     })
     const donnees = await res.json().catch(() => ({}))

@@ -78,7 +78,7 @@ Les résultats de la comparaison sont dans [`evaluation-prompts.md`](evaluation-
 `POST /api/question`
 
 ```json
-{ "question": "Combien de temps un lien reste-t-il valide ?", "prompt": "B", "ia": "classique" }
+{ "question": "Combien de temps un lien reste-t-il valide ?", "prompt": "B", "ia": "classique", "reflexion": true }
 ```
 
 Réponse :
@@ -86,11 +86,14 @@ Réponse :
 ```json
 {
   "reponse": "…",
+  "reflexion": "…",
   "passages": [{ "id": "AUTH-01", "titre": "…", "texte": "…", "score": 0.7 }],
   "citations": { "valides": ["AUTH-01"], "inconnues": [] },
   "dureeMs": 14789
 }
 ```
+
+`reflexion` (booléen, défaut `false`) active la réflexion du modèle local (effort `medium`) : son raisonnement est renvoyé dans `reflexion` (vide sinon), affiché dans l'interface et enregistré dans l'historique. Plus lent sur CPU.
 
 `prompt` vaut `A` ou `B` (défaut `B`) ; `ia` vaut `classique`, `sovietique` (défaut), `chat`, `binaire`, `modo`, `pirate` ou `cromagnon`.
 

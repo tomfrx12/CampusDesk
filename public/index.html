@@ -46,6 +46,10 @@
         </label>
       </fieldset>
 
+      <label class="mt-4 flex cursor-pointer items-center gap-2 font-bold">
+        <input type="checkbox" id="reflexion" data-role="radio"> Afficher la réflexion de l’IA (plus lent)
+      </label>
+
       <button id="envoyer" type="submit" data-role="bouton"></button>
     </form>
 
@@ -53,6 +57,10 @@
 
     <section id="bloc-reponse" class="hidden" data-role="carte">
       <span id="etiquette-reponse" data-role="etiquette"></span>
+      <details id="bloc-reflexion" class="mb-4 hidden text-sm">
+        <summary class="cursor-pointer font-bold">Réflexion de l’IA</summary>
+        <div id="reflexion-texte" class="mt-2 break-words whitespace-pre-wrap opacity-80"></div>
+      </details>
       <div id="reponse" data-role="reponse"></div>
       <p id="citations" class="mt-4 text-sm font-bold"></p>
       <details class="mt-4 text-sm">
