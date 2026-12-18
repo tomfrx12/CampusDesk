@@ -27,9 +27,10 @@
   <aside id="historique" aria-label="Historique des questions"
     class="fixed inset-y-0 left-0 z-20 flex w-80 max-w-[85vw] -translate-x-full flex-col border-r border-slate-300 bg-white/95 font-sans text-slate-800 shadow-xl backdrop-blur transition-transform dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100">
     <div class="flex items-center justify-between border-b border-slate-300 px-4 py-3 dark:border-slate-700">
-      <h2 class="text-lg font-bold">📜 Historique</h2>
+      <h2 class="text-lg font-bold">📜 Conversations</h2>
       <button type="button" id="fermer-historique" class="cursor-pointer rounded px-2 text-xl hover:bg-slate-200 dark:hover:bg-slate-700" aria-label="Fermer l’historique">✕</button>
     </div>
+    <button type="button" id="nouvelle-conversation-panneau" class="mx-3 mt-3 cursor-pointer rounded-lg border border-dashed border-slate-400 p-2 text-sm font-bold hover:border-blue-500 hover:text-blue-600 dark:border-slate-600">➕ Nouvelle conversation</button>
     <ul id="liste-historique" class="flex-1 space-y-2 overflow-y-auto p-3"></ul>
   </aside>
 
@@ -42,8 +43,13 @@
       <p id="slogan" data-role="slogan"></p>
     </header>
 
+    <!-- Fil de la conversation : un échange (question + réponse) par question posée -->
+    <div id="fil" class="mb-10" aria-live="polite"></div>
+
+    <p id="etat" role="status" aria-live="polite" class="hidden"></p>
+
     <form id="formulaire" data-role="carte">
-      <span id="etiquette-requete" data-role="etiquette"></span>
+      <span id="etiquette-formulaire" data-role="etiquette"></span>
       <label for="question" id="libelle" class="mb-2 block font-bold" data-role="casse"></label>
       <textarea id="question" maxlength="1000" required data-role="champ"></textarea>
 
@@ -62,26 +68,34 @@
       </label>
 
       <button id="envoyer" type="submit" data-role="bouton"></button>
+      <button type="button" id="nouvelle-conversation" class="mt-3 hidden w-full cursor-pointer text-sm font-bold underline opacity-80 hover:opacity-100">➕ Nouvelle conversation</button>
     </form>
 
-    <p id="etat" role="status" aria-live="polite" class="hidden"></p>
-
-    <section id="bloc-reponse" class="hidden" data-role="carte">
-      <span id="etiquette-reponse" data-role="etiquette"></span>
-      <details id="bloc-reflexion" class="mb-4 hidden text-sm">
-        <summary class="cursor-pointer font-bold">Réflexion de l’IA</summary>
-        <div id="reflexion-texte" class="mt-2 break-words whitespace-pre-wrap opacity-80"></div>
-      </details>
-      <div id="reponse" data-role="reponse"></div>
-      <p id="citations" class="mt-4 text-sm font-bold"></p>
-      <details class="mt-4 text-sm">
-        <summary class="cursor-pointer font-bold">Passages retrouvés</summary>
-        <ol id="passages" class="mt-2 space-y-2"></ol>
-      </details>
-      <p id="duree" class="mt-3 text-xs opacity-70"></p>
-    </section>
 
     <footer id="pied" class="mt-12 text-center font-bold" data-role="pied"></footer>
   </main>
+
+  <template id="modele-echange">
+    <article class="mt-10 first:mt-0">
+      <div class="carte-question" data-role="carte">
+        <span class="etiquette-requete" data-role="etiquette"></span>
+        <div class="question" data-role="reponse"></div>
+      </div>
+      <div class="carte-reponse hidden" data-role="carte">
+        <span class="etiquette-reponse" data-role="etiquette"></span>
+        <details class="bloc-reflexion mb-4 hidden text-sm">
+          <summary class="cursor-pointer font-bold">Réflexion de l’IA</summary>
+          <div class="reflexion-texte mt-2 break-words whitespace-pre-wrap opacity-80"></div>
+        </details>
+        <div class="reponse" data-role="reponse"></div>
+        <p class="citations mt-4 text-sm font-bold"></p>
+        <details class="details-passages mt-4 hidden text-sm">
+          <summary class="cursor-pointer font-bold">Passages retrouvés</summary>
+          <ol class="passages mt-2 space-y-2"></ol>
+        </details>
+        <p class="duree mt-3 text-xs opacity-70"></p>
+      </div>
+    </article>
+  </template>
 </body>
 </html>

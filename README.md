@@ -62,7 +62,7 @@ réponse ◄── vérification des citations ◄── modèle de chat ◄─�
 3. **Recherche** (`recherche.mjs`) : la question est vectorisée avec le même modèle, puis comparée à chaque passage par similarité cosinus. Les 3 meilleurs passages sont gardés.
 4. **Réponse** : le serveur envoie au modèle le prompt système (personnalité + règles A ou B, voir `prompts.mjs`) et les passages.
 5. **Contrôle des citations** : les identifiants cités (`[AUTH-01]`…) sont comparés aux passages réellement envoyés ; les autres sont signalés comme « inconnus ».
-6. **Historique** : chaque échange est ajouté à `historique.json` (fichier local, ignoré par git). Le bouton « 📜 Historique » ouvre un panneau à gauche qui liste les questions posées ; cliquer sur l'une d'elles réaffiche la réponse, les passages et la réflexion. L'état ouvert/fermé est mémorisé dans le navigateur.
+6. **Conversations et historique** : chaque échange est ajouté à `historique.json` (fichier local, ignoré par git) avec l'identifiant de sa conversation. On peut répondre à l'IA : les 6 derniers échanges de la conversation sont renvoyés au modèle, et la question précédente aide la recherche des passages. Le bouton « 📜 Historique » ouvre à gauche la liste des conversations (état ouvert/fermé mémorisé) ; cliquer sur l'une d'elles la réaffiche en entier et permet de la reprendre. « ➕ Nouvelle conversation » repart de zéro.
 
 Pendant l'attente, l'interface affiche l'étape en cours (recherche, passages trouvés, réflexion, rédaction) et le temps écoulé. En cas de panne du modèle, le flux se termine par « Le modèle est indisponible. » ou, après 180 s, « Le modèle a mis trop de temps à répondre. » ; l'interface affiche le message et permet de réessayer.
 
@@ -78,7 +78,7 @@ Les résultats de la comparaison sont dans [`evaluation-prompts.md`](evaluation-
 `POST /api/question`
 
 ```json
-{ "question": "Combien de temps un lien reste-t-il valide ?", "prompt": "B", "ia": "classique", "reflexion": true }
+{ "question": "Combien de temps un lien reste-t-il valide ?", "prompt": "B", "ia": "classique", "reflexion": true, "conversation": "…" }
 ```
 
 Réponse : un flux NDJSON (`application/x-ndjson`), une ligne par étape : `recherche`, `passages`, `attente`, puis `reflexion` / `redaction` (champ `delta`, morceau de texte) au fil de la génération, et enfin `erreur` (`{ "etape": "erreur", "erreur": "…" }`) ou `fin`, qui contient :
@@ -86,6 +86,7 @@ Réponse : un flux NDJSON (`application/x-ndjson`), une ligne par étape : `rech
 ```json
 {
   "etape": "fin",
+  "conversation": "…",
   "reponse": "…",
   "reflexion": "…",
   "passages": [{ "id": "AUTH-01", "titre": "…", "texte": "…", "score": 0.7 }],
@@ -98,7 +99,9 @@ Réponse : un flux NDJSON (`application/x-ndjson`), une ligne par étape : `rech
 
 `prompt` vaut `A` ou `B` (défaut `B`) ; `ia` vaut `classique`, `sovietique` (défaut), `chat`, `binaire`, `modo`, `pirate` ou `cromagnon`.
 
-`GET /api/historique` renvoie les échanges enregistrés, du plus récent au plus ancien.
+`conversation` (facultatif) : identifiant renvoyé par une réponse précédente, pour poursuivre la conversation ; absent ou invalide, une nouvelle conversation est créée.
+
+`GET /api/historique` renvoie les conversations (`{ id, echanges: [...] }`), de la plus récente à la plus ancienne.
 
 ## Structure
 

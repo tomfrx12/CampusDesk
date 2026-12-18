@@ -217,8 +217,6 @@ const formulaire = $("formulaire")
 const champ = $("question")
 const bouton = $("envoyer")
 const etat = $("etat")
-const blocReponse = $("bloc-reponse")
-const zoneReponse = $("reponse")
 
 let iaActive = "sovietique"
 
@@ -268,15 +266,37 @@ async function* lireEtapes(res) {
   if (tampon.trim()) yield JSON.parse(tampon)
 }
 
-function afficherReponse(texte, donnees = {}) {
-  zoneReponse.textContent = texte // textContent : aucun HTML interprété
-  blocReponse.classList.toggle("hidden", !texte)
+// ─── Fil de la conversation ──────────────────────────────────────────────
+// Chaque échange (question + réponse) est une copie du modèle <template id="modele-echange">
+function creerEchange(question) {
+  const echange = $("modele-echange").content.firstElementChild.cloneNode(true)
+  echange.querySelector(".question").textContent = question
+  for (const el of echange.querySelectorAll("[data-role]")) appliquer(el, el.dataset.role, iaActive)
+  majEtiquettes(echange)
+  $("fil").append(echange)
+  return echange
+}
 
-  const { passages = [], citations, dureeMs, reflexion = "" } = donnees
-  $("reflexion-texte").textContent = reflexion
-  $("bloc-reflexion").classList.toggle("hidden", !reflexion)
-  const liste = $("passages")
-  liste.replaceChildren(...passages.map((p) => {
+function majEtiquettes(racine = document) {
+  const t = IAS[iaActive].textes
+  for (const el of racine.querySelectorAll(".etiquette-requete")) el.textContent = t.requete
+  for (const el of racine.querySelectorAll(".etiquette-reponse")) el.textContent = t.reponse
+}
+
+function afficherReflexion(echange, reflexion) {
+  echange.querySelector(".reflexion-texte").textContent = reflexion
+  echange.querySelector(".bloc-reflexion").classList.toggle("hidden", !reflexion)
+  if (reflexion) echange.querySelector(".carte-reponse").classList.remove("hidden")
+}
+
+function afficherReponse(echange, donnees) {
+  const { reponse = "", passages = [], citations, dureeMs, reflexion = "" } = donnees
+  echange.querySelector(".carte-reponse").classList.remove("hidden")
+  echange.querySelector(".reponse").textContent = texteBrut(reponse) // textContent : aucun HTML interprété
+  afficherReflexion(echange, reflexion)
+
+  echange.querySelector(".details-passages").classList.toggle("hidden", !passages.length)
+  echange.querySelector(".passages").replaceChildren(...passages.map((p) => {
     const li = document.createElement("li")
     const entete = document.createElement("strong")
     entete.textContent = `${p.score.toFixed(3)} · [${p.id}] ${p.titre}`
@@ -293,8 +313,44 @@ function afficherReponse(texte, donnees = {}) {
       note += ` ⚠️ Identifiants inconnus (non envoyés au modèle) : ${citations.inconnues.join(", ")}`
     }
   }
-  $("citations").textContent = note
-  $("duree").textContent = dureeMs ? `Durée : ${(dureeMs / 1000).toFixed(1)} s · un bon score ou une citation ne garantit pas une réponse correcte.` : ""
+  echange.querySelector(".citations").textContent = note
+  echange.querySelector(".duree").textContent = dureeMs ? `Durée : ${(dureeMs / 1000).toFixed(1)} s · un bon score ou une citation ne garantit pas une réponse correcte.` : ""
+}
+
+// ─── Conversation active ─────────────────────────────────────────────────
+let conversationActive = null // null = nouvelle conversation
+
+function majFormulaire() {
+  champ.placeholder = conversationActive ? "Répondre à l’IA…" : ""
+  $("nouvelle-conversation").classList.toggle("hidden", !conversationActive)
+}
+
+function nouvelleConversation() {
+  if (bouton.disabled) return
+  conversationActive = null
+  $("fil").replaceChildren()
+  champ.value = ""
+  afficherEtat("")
+  majFormulaire()
+  marquerConversationActive()
+  champ.focus()
+}
+
+// Reprend une conversation de l'historique : affiche tous ses échanges, on peut ensuite y répondre
+function reprendre(conversation) {
+  if (bouton.disabled) return
+  const dernier = conversation.echanges.at(-1)
+  choisirIA(dernier.ia)
+  const radio = formulaire.querySelector(`input[name="prompt"][value="${dernier.prompt}"]`)
+  if (radio) radio.checked = true
+  conversationActive = conversation.id
+  $("fil").replaceChildren()
+  for (const e of conversation.echanges) afficherReponse(creerEchange(e.question), e)
+  champ.value = ""
+  majFormulaire()
+  marquerConversationActive()
+  $("fil").lastElementChild?.scrollIntoView({ block: "start" })
+  if (matchMedia("(max-width: 767px)").matches) ouvrirHistorique(false)
 }
 
 // ─── Dark mode (Binaire et Modo Discord sont sombres de toute façon) ─────
@@ -318,6 +374,7 @@ boutonTheme.addEventListener("click", () => {
   appliquerTheme()
 })
 
+// Change le thème ; le fil de la conversation est gardé (et restylé)
 function choisirIA(ia) {
   if (!IAS[ia]) ia = "sovietique"
   iaActive = ia
@@ -336,12 +393,11 @@ function choisirIA(ia) {
   $("sous-titre").textContent = t.sousTitre
   $("slogan").textContent = t.slogan
   $("libelle").textContent = t.libelle
-  $("etiquette-requete").textContent = t.requete
-  $("etiquette-reponse").textContent = t.reponse
+  $("etiquette-formulaire").textContent = t.requete
   $("pied").textContent = t.pied
   bouton.textContent = t.bouton
+  majEtiquettes()
 
-  afficherReponse("")
   afficherEtat("")
   localStorage.setItem("ia", ia)
   appliquerTheme()
@@ -364,7 +420,8 @@ async function envoyerQuestion(e) {
   if (!question) return afficherEtat("Saisissez une question.", true)
 
   bouton.disabled = true
-  afficherReponse("")
+  const echange = creerEchange(question)
+  echange.scrollIntoView({ behavior: "smooth", block: "start" })
   const suivi = { reflexion: "", redaction: "", texte: IAS[iaActive].textes.attente }
   const debut = Date.now()
   const majEtat = () => afficherEtat(`${suivi.texte} · ${Math.floor((Date.now() - debut) / 1000)} s`, false, true)
@@ -375,7 +432,13 @@ async function envoyerQuestion(e) {
     const res = await fetch("/api/question", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, prompt: formulaire.elements.prompt.value, ia: iaActive, reflexion: $("reflexion").checked }),
+      body: JSON.stringify({
+        question,
+        conversation: conversationActive,
+        prompt: formulaire.elements.prompt.value,
+        ia: iaActive,
+        reflexion: $("reflexion").checked,
+      }),
       signal: AbortSignal.timeout(DELAI_MAX),
     })
     if (!res.ok) {
@@ -389,20 +452,22 @@ async function envoyerQuestion(e) {
       if (e.etape === "reflexion") {
         // La réflexion s'affiche en direct dans le bloc dépliable
         suivi.reflexion += e.delta
-        $("reflexion-texte").textContent = suivi.reflexion
-        $("bloc-reflexion").classList.remove("hidden")
-        blocReponse.classList.remove("hidden")
+        afficherReflexion(echange, suivi.reflexion)
       }
       if (e.etape === "redaction") suivi.redaction += e.delta
       suivi.texte = texteEtape(e, suivi)
       majEtat()
     }
     if (!fin) throw new Error("La connexion a été interrompue.")
-    afficherReponse(texteBrut(fin.reponse), fin)
+    afficherReponse(echange, fin)
+    conversationActive = fin.conversation
+    champ.value = ""
+    majFormulaire()
     if (historiqueOuvert) chargerHistorique()
     clearInterval(minuteur)
     afficherEtat("")
   } catch (err) {
+    echange.remove() // la question reste dans le champ pour réessayer
     const message = err.name === "TimeoutError"
       ? `La réponse a pris plus de ${DELAI_MAX / 1000} secondes.`
       : err.message || "Une erreur est survenue."
@@ -413,7 +478,7 @@ async function envoyerQuestion(e) {
   }
 }
 
-// ─── Historique (panneau de gauche) ──────────────────────────────────────
+// ─── Historique des conversations (panneau de gauche) ────────────────────
 const panneau = $("historique")
 let historiqueOuvert = localStorage.getItem("historique") === "true"
 
@@ -426,34 +491,48 @@ function ouvrirHistorique(ouvert) {
   if (ouvert) chargerHistorique()
 }
 
+function marquerConversationActive() {
+  for (const b of document.querySelectorAll("#liste-historique button[data-conversation]")) {
+    const actif = b.dataset.conversation === conversationActive
+    b.classList.toggle("border-blue-500", actif)
+    b.classList.toggle("bg-blue-50", actif)
+    b.classList.toggle("dark:bg-slate-800", actif)
+    b.setAttribute("aria-current", actif)
+  }
+}
+
 async function chargerHistorique() {
   const liste = $("liste-historique")
   try {
     const res = await fetch("/api/historique")
     if (!res.ok) throw new Error()
-    const entrees = await res.json()
-    if (!entrees.length) {
+    const conversations = await res.json()
+    if (!conversations.length) {
       const vide = document.createElement("li")
       vide.className = "p-2 text-sm opacity-70"
-      vide.textContent = "Aucune question pour l’instant."
+      vide.textContent = "Aucune conversation pour l’instant."
       return liste.replaceChildren(vide)
     }
-    liste.replaceChildren(...entrees.map((e) => {
+    liste.replaceChildren(...conversations.map((c) => {
       const li = document.createElement("li")
       const b = document.createElement("button")
       b.type = "button"
+      b.dataset.conversation = c.id
       b.className = "w-full cursor-pointer rounded-lg border border-slate-200 p-2 text-left text-sm hover:border-blue-500 hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+      const dernier = c.echanges.at(-1)
+      const n = c.echanges.length
       const meta = document.createElement("span")
       meta.className = "block text-xs opacity-70"
-      meta.textContent = `${new Date(e.date).toLocaleString("fr-FR")} · ${e.ia} · prompt ${e.prompt}${e.reflexion ? " · 🧠" : ""}`
-      const q = document.createElement("span")
-      q.className = "line-clamp-2 font-bold"
-      q.textContent = e.question
-      b.append(meta, q)
-      b.addEventListener("click", () => revoir(e))
+      meta.textContent = `${new Date(dernier.date).toLocaleString("fr-FR")} · ${dernier.ia} · ${n} message${n > 1 ? "s" : ""}`
+      const titre = document.createElement("span")
+      titre.className = "line-clamp-2 font-bold"
+      titre.textContent = c.echanges[0].question
+      b.append(meta, titre)
+      b.addEventListener("click", () => reprendre(c))
       li.append(b)
       return li
     }))
+    marquerConversationActive()
   } catch {
     const err = document.createElement("li")
     err.className = "p-2 text-sm text-red-600"
@@ -462,24 +541,23 @@ async function chargerHistorique() {
   }
 }
 
-// Réaffiche un ancien échange avec l'IA et le prompt utilisés
-function revoir(e) {
-  if (bouton.disabled) return
-  choisirIA(e.ia)
-  champ.value = e.question
-  const radio = formulaire.querySelector(`input[name="prompt"][value="${e.prompt}"]`)
-  if (radio) radio.checked = true
-  afficherReponse(texteBrut(e.reponse), e)
-  if (matchMedia("(max-width: 767px)").matches) ouvrirHistorique(false)
-}
-
 $("ouvrir-historique").addEventListener("click", () => ouvrirHistorique(!historiqueOuvert))
 $("fermer-historique").addEventListener("click", () => ouvrirHistorique(false))
-ouvrirHistorique(historiqueOuvert)
+$("nouvelle-conversation").addEventListener("click", nouvelleConversation)
+$("nouvelle-conversation-panneau").addEventListener("click", nouvelleConversation)
 
 $("ias").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-ia]")
   if (b && !bouton.disabled) choisirIA(b.dataset.ia)
 })
+// Entrée envoie, Maj+Entrée va à la ligne
+champ.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault()
+    formulaire.requestSubmit()
+  }
+})
 formulaire.addEventListener("submit", envoyerQuestion)
 choisirIA(localStorage.getItem("ia"))
+majFormulaire()
+ouvrirHistorique(historiqueOuvert)
