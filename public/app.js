@@ -308,6 +308,8 @@ function appliquerTheme() {
   boutonTheme.textContent = sombre ? "☀️" : "🌙"
   boutonTheme.setAttribute("aria-label", sombre ? "Passer en mode clair" : "Passer en mode sombre")
   boutonTheme.className = `${COMMUN.onglet} ${IAS[iaActive].classes.onglet}`
+  // Collé à gauche de la barre sur très grand écran, en premier sur mobile
+  $("ouvrir-historique").className = `${boutonTheme.className} xl:absolute xl:left-4`
 }
 
 boutonTheme.addEventListener("click", () => {
@@ -397,6 +399,7 @@ async function envoyerQuestion(e) {
     }
     if (!fin) throw new Error("La connexion a été interrompue.")
     afficherReponse(texteBrut(fin.reponse), fin)
+    if (historiqueOuvert) chargerHistorique()
     clearInterval(minuteur)
     afficherEtat("")
   } catch (err) {
@@ -409,6 +412,70 @@ async function envoyerQuestion(e) {
     bouton.disabled = false
   }
 }
+
+// ─── Historique (panneau de gauche) ──────────────────────────────────────
+const panneau = $("historique")
+let historiqueOuvert = localStorage.getItem("historique") === "true"
+
+function ouvrirHistorique(ouvert) {
+  historiqueOuvert = ouvert
+  localStorage.setItem("historique", String(ouvert))
+  panneau.classList.toggle("-translate-x-full", !ouvert)
+  panneau.inert = !ouvert
+  $("ouvrir-historique").setAttribute("aria-expanded", ouvert)
+  if (ouvert) chargerHistorique()
+}
+
+async function chargerHistorique() {
+  const liste = $("liste-historique")
+  try {
+    const res = await fetch("/api/historique")
+    if (!res.ok) throw new Error()
+    const entrees = await res.json()
+    if (!entrees.length) {
+      const vide = document.createElement("li")
+      vide.className = "p-2 text-sm opacity-70"
+      vide.textContent = "Aucune question pour l’instant."
+      return liste.replaceChildren(vide)
+    }
+    liste.replaceChildren(...entrees.map((e) => {
+      const li = document.createElement("li")
+      const b = document.createElement("button")
+      b.type = "button"
+      b.className = "w-full cursor-pointer rounded-lg border border-slate-200 p-2 text-left text-sm hover:border-blue-500 hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+      const meta = document.createElement("span")
+      meta.className = "block text-xs opacity-70"
+      meta.textContent = `${new Date(e.date).toLocaleString("fr-FR")} · ${e.ia} · prompt ${e.prompt}${e.reflexion ? " · 🧠" : ""}`
+      const q = document.createElement("span")
+      q.className = "line-clamp-2 font-bold"
+      q.textContent = e.question
+      b.append(meta, q)
+      b.addEventListener("click", () => revoir(e))
+      li.append(b)
+      return li
+    }))
+  } catch {
+    const err = document.createElement("li")
+    err.className = "p-2 text-sm text-red-600"
+    err.textContent = "Impossible de charger l’historique."
+    liste.replaceChildren(err)
+  }
+}
+
+// Réaffiche un ancien échange avec l'IA et le prompt utilisés
+function revoir(e) {
+  if (bouton.disabled) return
+  choisirIA(e.ia)
+  champ.value = e.question
+  const radio = formulaire.querySelector(`input[name="prompt"][value="${e.prompt}"]`)
+  if (radio) radio.checked = true
+  afficherReponse(texteBrut(e.reponse), e)
+  if (matchMedia("(max-width: 767px)").matches) ouvrirHistorique(false)
+}
+
+$("ouvrir-historique").addEventListener("click", () => ouvrirHistorique(!historiqueOuvert))
+$("fermer-historique").addEventListener("click", () => ouvrirHistorique(false))
+ouvrirHistorique(historiqueOuvert)
 
 $("ias").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-ia]")

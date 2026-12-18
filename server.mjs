@@ -98,6 +98,12 @@ app.use(express.static(new URL("./public", import.meta.url).pathname, {
   setHeaders: (res) => res.set("Cache-Control", "no-cache"),
 }))
 
+// Historique des échanges, du plus récent au plus ancien
+app.get("/api/historique", async (req, res) => {
+  const historique = JSON.parse(await readFile(HISTORIQUE, "utf8").catch(() => "[]"))
+  res.json(historique.reverse())
+})
+
 app.post("/api/question", async (req, res) => {
   const brute = req.body?.question
   if (typeof brute !== "string") {

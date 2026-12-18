@@ -62,7 +62,7 @@ réponse ◄── vérification des citations ◄── modèle de chat ◄─�
 3. **Recherche** (`recherche.mjs`) : la question est vectorisée avec le même modèle, puis comparée à chaque passage par similarité cosinus. Les 3 meilleurs passages sont gardés.
 4. **Réponse** : le serveur envoie au modèle le prompt système (personnalité + règles A ou B, voir `prompts.mjs`) et les passages.
 5. **Contrôle des citations** : les identifiants cités (`[AUTH-01]`…) sont comparés aux passages réellement envoyés ; les autres sont signalés comme « inconnus ».
-6. **Historique** : chaque échange est ajouté à `historique.json` (fichier local, ignoré par git).
+6. **Historique** : chaque échange est ajouté à `historique.json` (fichier local, ignoré par git). Le bouton « 📜 Historique » ouvre un panneau à gauche qui liste les questions posées ; cliquer sur l'une d'elles réaffiche la réponse, les passages et la réflexion. L'état ouvert/fermé est mémorisé dans le navigateur.
 
 Pendant l'attente, l'interface affiche l'étape en cours (recherche, passages trouvés, réflexion, rédaction) et le temps écoulé. En cas de panne du modèle, le flux se termine par « Le modèle est indisponible. » ou, après 180 s, « Le modèle a mis trop de temps à répondre. » ; l'interface affiche le message et permet de réessayer.
 
@@ -97,6 +97,8 @@ Réponse : un flux NDJSON (`application/x-ndjson`), une ligne par étape : `rech
 `reflexion` (booléen, défaut `false`) active la réflexion du modèle local (effort `medium`) : son raisonnement est renvoyé dans `reflexion` (vide sinon), affiché dans l'interface et enregistré dans l'historique. Plus lent sur CPU.
 
 `prompt` vaut `A` ou `B` (défaut `B`) ; `ia` vaut `classique`, `sovietique` (défaut), `chat`, `binaire`, `modo`, `pirate` ou `cromagnon`.
+
+`GET /api/historique` renvoie les échanges enregistrés, du plus récent au plus ancien.
 
 ## Structure
 
