@@ -27,29 +27,54 @@ function extraireReflexion(resultat) {
       if (partie.text) morceaux.push(partie.text)
     }
   }
-  const texte = (resultat.output_text ?? "").replace(/<think>([\s\S]*?)<\/think>/g, (_, r) => {
+  const brut = (resultat.output ?? [])
+    .filter((item) => item.type === "message")
+    .flatMap((item) => item.content ?? [])
+    .filter((partie) => partie.type === "output_text")
+    .map((partie) => partie.text)
+    .join("")
+  const texte = brut.replace(/<think>([\s\S]*?)<\/think>/g, (_, r) => {
     morceaux.push(r)
     return ""
   })
   return { reflexion: morceaux.join("\n\n").trim(), texte: texte.trim() }
 }
 
-async function interroger(question, ia, variante, reflechir) {
+// signaler() transmet au navigateur l'étape en cours (recherche, réflexion, rédaction…)
+async function interroger(question, ia, variante, reflechir, signaler) {
+  signaler({ etape: "recherche" })
   const passages = await rechercher(question)
+  const resume = passages.map(({ id, titre, texte, score }) => ({ id, titre, texte, score }))
+  signaler({ etape: "passages", passages: resume })
   const contexte = passages.map((p) => `[${p.id}] ${p.texte}`).join("\n\n")
-  const resultat = await client.responses.create({
+  signaler({ etape: "attente" })
+  const flux = await client.responses.create({
+    stream: true,
     model: process.env.OPENAI_MODEL,
     instructions: construirePrompt(ia, variante),
     // Sans réflexion : réponse en quelques secondes sur CPU ; avec : plus lent, raisonnement visible
     reasoning: { effort: reflechir ? "medium" : "none" },
     input: `Passages :\n${contexte}\n\nQuestion : ${question}`,
   })
+  let resultat
+  for await (const ev of flux) {
+    if (ev.type === "response.reasoning_text.delta" || ev.type === "response.reasoning_summary_text.delta") {
+      signaler({ etape: "reflexion", delta: ev.delta })
+    } else if (ev.type === "response.output_text.delta") {
+      signaler({ etape: "redaction", delta: ev.delta })
+    } else if (ev.type === "response.completed") {
+      resultat = ev.response
+    } else if (ev.type === "response.failed" || ev.type === "error") {
+      throw new Error(`Échec du modèle : ${JSON.stringify(ev)}`)
+    }
+  }
+  if (!resultat) throw new Error("Réponse du modèle incomplète.")
   const { reflexion, texte } = extraireReflexion(resultat)
   const transformer = PERSONNALITES[ia].transformer
   return {
     reponse: transformer ? transformer(texte) : texte,
     reflexion,
-    passages: passages.map(({ id, titre, texte, score }) => ({ id, titre, texte, score })),
+    passages: resume,
     citations: verifierCitations(texte, passages),
   }
 }
@@ -86,18 +111,24 @@ app.post("/api/question", async (req, res) => {
   const variante = req.body?.prompt === "A" ? "A" : "B"
   const reflechir = req.body?.reflexion === true
   const ia = Object.hasOwn(PERSONNALITES, req.body?.ia) ? req.body.ia : "sovietique"
+  // Réponse en flux : une ligne JSON par étape, la dernière est « fin » ou « erreur »
+  res.type("application/x-ndjson").set("Cache-Control", "no-cache")
+  const signaler = (evenement) => res.write(JSON.stringify(evenement) + "\n")
   try {
     const debut = performance.now()
-    const { reponse, reflexion, passages, citations } = await interroger(question, ia, variante, reflechir)
+    const { reponse, reflexion, passages, citations } = await interroger(question, ia, variante, reflechir, signaler)
     const dureeMs = Math.round(performance.now() - debut)
     await enregistrer({ ia, prompt: variante, question, reflexion, reponse, passages, citations, dureeMs })
-    res.json({ reponse, reflexion, passages, citations, dureeMs })
+    signaler({ etape: "fin", reponse, reflexion, passages, citations, dureeMs })
   } catch (err) {
     console.error(err)
     const delai = err instanceof OpenAI.APIConnectionTimeoutError
-    res.status(delai ? 504 : 502).json({
+    signaler({
+      etape: "erreur",
       erreur: delai ? "Le modèle a mis trop de temps à répondre." : "Le modèle est indisponible.",
     })
+  } finally {
+    res.end()
   }
 })
 

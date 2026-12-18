@@ -64,7 +64,7 @@ réponse ◄── vérification des citations ◄── modèle de chat ◄─�
 5. **Contrôle des citations** : les identifiants cités (`[AUTH-01]`…) sont comparés aux passages réellement envoyés ; les autres sont signalés comme « inconnus ».
 6. **Historique** : chaque échange est ajouté à `historique.json` (fichier local, ignoré par git).
 
-En cas de panne du modèle, l'API renvoie 502 (« Le modèle est indisponible. ») ou 504 après 180 s (« Le modèle a mis trop de temps à répondre. ») ; l'interface affiche le message et permet de réessayer.
+Pendant l'attente, l'interface affiche l'étape en cours (recherche, passages trouvés, réflexion, rédaction) et le temps écoulé. En cas de panne du modèle, le flux se termine par « Le modèle est indisponible. » ou, après 180 s, « Le modèle a mis trop de temps à répondre. » ; l'interface affiche le message et permet de réessayer.
 
 ### Prompts A et B
 
@@ -81,10 +81,11 @@ Les résultats de la comparaison sont dans [`evaluation-prompts.md`](evaluation-
 { "question": "Combien de temps un lien reste-t-il valide ?", "prompt": "B", "ia": "classique", "reflexion": true }
 ```
 
-Réponse :
+Réponse : un flux NDJSON (`application/x-ndjson`), une ligne par étape : `recherche`, `passages`, `attente`, puis `reflexion` / `redaction` (champ `delta`, morceau de texte) au fil de la génération, et enfin `erreur` (`{ "etape": "erreur", "erreur": "…" }`) ou `fin`, qui contient :
 
 ```json
 {
+  "etape": "fin",
   "reponse": "…",
   "reflexion": "…",
   "passages": [{ "id": "AUTH-01", "titre": "…", "texte": "…", "score": 0.7 }],

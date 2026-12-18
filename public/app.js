@@ -228,10 +228,44 @@ function appliquer(el, role, ia) {
   el.className = [el.dataset.base, COMMUN[role], IAS[ia].classes[role]].filter(Boolean).join(" ")
 }
 
-function afficherEtat(texte, erreur = false) {
-  etat.textContent = texte
+function afficherEtat(texte, erreur = false, chargement = false) {
+  etat.replaceChildren()
+  if (chargement) {
+    const roue = document.createElement("span")
+    roue.className = "mr-2 inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]"
+    roue.setAttribute("aria-hidden", "true")
+    etat.append(roue)
+  }
+  etat.append(texte)
   const c = IAS[iaActive].classes
   etat.className = texte ? `${COMMUN.etat} ${erreur ? c.erreur : c.etat}` : "hidden"
+}
+
+// Texte affiché pendant l'attente, selon l'étape annoncée par le serveur
+function texteEtape(e, suivi) {
+  switch (e.etape) {
+    case "recherche": return "🔎 Recherche dans la documentation…"
+    case "passages": return `📄 ${e.passages.length} passages trouvés (${e.passages.map((p) => p.id).join(", ")}) · envoi au modèle…`
+    case "attente": return `⏳ ${IAS[iaActive].textes.attente}`
+    case "reflexion": return `🧠 L’IA réfléchit… (${suivi.reflexion.length} caractères)`
+    case "redaction": return `✍️ Rédaction de la réponse… (${suivi.redaction.length} caractères)`
+    default: return IAS[iaActive].textes.attente
+  }
+}
+
+// Lit le flux du serveur ligne par ligne (une ligne JSON = une étape)
+async function* lireEtapes(res) {
+  const lecteur = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let tampon = ""
+  for (;;) {
+    const { value, done } = await lecteur.read()
+    if (done) break
+    tampon += value
+    const lignes = tampon.split("\n")
+    tampon = lignes.pop()
+    for (const ligne of lignes) if (ligne.trim()) yield JSON.parse(ligne)
+  }
+  if (tampon.trim()) yield JSON.parse(tampon)
 }
 
 function afficherReponse(texte, donnees = {}) {
@@ -329,7 +363,11 @@ async function envoyerQuestion(e) {
 
   bouton.disabled = true
   afficherReponse("")
-  afficherEtat(IAS[iaActive].textes.attente)
+  const suivi = { reflexion: "", redaction: "", texte: IAS[iaActive].textes.attente }
+  const debut = Date.now()
+  const majEtat = () => afficherEtat(`${suivi.texte} · ${Math.floor((Date.now() - debut) / 1000)} s`, false, true)
+  majEtat()
+  const minuteur = setInterval(majEtat, 1000)
 
   try {
     const res = await fetch("/api/question", {
@@ -338,9 +376,28 @@ async function envoyerQuestion(e) {
       body: JSON.stringify({ question, prompt: formulaire.elements.prompt.value, ia: iaActive, reflexion: $("reflexion").checked }),
       signal: AbortSignal.timeout(DELAI_MAX),
     })
-    const donnees = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(donnees.erreur || `Erreur ${res.status}`)
-    afficherReponse(texteBrut(donnees.reponse), donnees)
+    if (!res.ok) {
+      const donnees = await res.json().catch(() => ({}))
+      throw new Error(donnees.erreur || `Erreur ${res.status}`)
+    }
+    let fin
+    for await (const e of lireEtapes(res)) {
+      if (e.etape === "erreur") throw new Error(e.erreur)
+      if (e.etape === "fin") { fin = e; break }
+      if (e.etape === "reflexion") {
+        // La réflexion s'affiche en direct dans le bloc dépliable
+        suivi.reflexion += e.delta
+        $("reflexion-texte").textContent = suivi.reflexion
+        $("bloc-reflexion").classList.remove("hidden")
+        blocReponse.classList.remove("hidden")
+      }
+      if (e.etape === "redaction") suivi.redaction += e.delta
+      suivi.texte = texteEtape(e, suivi)
+      majEtat()
+    }
+    if (!fin) throw new Error("La connexion a été interrompue.")
+    afficherReponse(texteBrut(fin.reponse), fin)
+    clearInterval(minuteur)
     afficherEtat("")
   } catch (err) {
     const message = err.name === "TimeoutError"
@@ -348,6 +405,7 @@ async function envoyerQuestion(e) {
       : err.message || "Une erreur est survenue."
     afficherEtat(`${message} Vous pouvez réessayer.`, true)
   } finally {
+    clearInterval(minuteur)
     bouton.disabled = false
   }
 }
