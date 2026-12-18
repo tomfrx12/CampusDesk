@@ -15,7 +15,7 @@ async function enregistrer(entree) {
   historique.push({ date: new Date().toISOString(), ...entree })
   await writeFile(HISTORIQUE, JSON.stringify(historique, null, 2) + "\n")
 }
-const client = new OpenAI({ timeout: 180000, maxRetries: 0 })
+const client = new OpenAI({ timeout: 600000, maxRetries: 0 })
 
 async function interroger(question, ia, variante) {
   const passages = await rechercher(question)

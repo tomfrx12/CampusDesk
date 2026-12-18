@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises"
 const NB_PASSAGES = 3
 
 const index = JSON.parse(await readFile(new URL("./index.json", import.meta.url), "utf8"))
-const client = new OpenAI({ timeout: 180000, maxRetries: 0 })
+const client = new OpenAI({ timeout: 600000, maxRetries: 0 })
 
 // Similarité cosinus : produit scalaire divisé par le produit des normes
 export function cosinus(a, b) {

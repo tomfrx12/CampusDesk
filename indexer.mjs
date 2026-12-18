@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises"
 
 const MODELE_EMBEDDINGS = process.env.OPENAI_EMBEDDING_MODEL ?? "qwen3-embedding:0.6b"
 
-const client = new OpenAI({ timeout: 180000, maxRetries: 0 })
+const client = new OpenAI({ timeout: 600000, maxRetries: 0 })
 
 const corpus = JSON.parse(await readFile(new URL("./corpus.json", import.meta.url), "utf8"))
 

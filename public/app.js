@@ -210,7 +210,7 @@ const IAS = {
   },
 }
 
-const DELAI_MAX = 180_000
+const DELAI_MAX = 600_000
 
 const $ = (id) => document.getElementById(id)
 const formulaire = $("formulaire")
