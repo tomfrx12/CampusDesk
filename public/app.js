@@ -346,8 +346,8 @@ function choisirIA(ia) {
 }
 
 // Retire la mise en forme Markdown pour afficher du texte propre
-function texteBrut(md) {
-  return md
+function texteBrut(md = "") {
+  return String(md)
     .replace(/\*\*(.+?)\*\*|__(.+?)__/g, "$1$2")
     .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2")
     .replace(/`([^`]+)`/g, "$1")

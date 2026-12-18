@@ -93,7 +93,10 @@ function verifierCitations(texte, passages) {
 
 const app = express()
 app.use(express.json({ limit: "10kb" }))
-app.use(express.static(new URL("./public", import.meta.url).pathname))
+// no-cache : le navigateur revérifie les fichiers à chaque visite (pas d'ancien app.js gardé en cache)
+app.use(express.static(new URL("./public", import.meta.url).pathname, {
+  setHeaders: (res) => res.set("Cache-Control", "no-cache"),
+}))
 
 app.post("/api/question", async (req, res) => {
   const brute = req.body?.question
